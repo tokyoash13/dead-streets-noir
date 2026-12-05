@@ -83,7 +83,7 @@ body.lit .ghost,.ghost:active{opacity:1}
 .tbtn img{width:56%;height:56%;object-fit:contain;pointer-events:none}
 .tbtn.off img{opacity:.45}
 #btnFire{right:0;bottom:0;width:6.6em;height:6.6em;background-image:url(hud/btnbig.webp)}#btnFire img{width:60%;height:60%}
-#btnSlash{right:7em;bottom:.2em;width:5.2em;height:5.2em}#btnReload{right:.5em;bottom:7em}#btnCar{right:5.8em;bottom:5.7em}#btnSlow{right:11.6em;bottom:4.6em;width:4em;height:4em}#btnRoll{right:12.4em;bottom:0;width:4.4em;height:4.4em}#btnJump{right:17.1em;bottom:.2em;width:4em;height:4em}
+#btnSlash{right:7em;bottom:.2em;width:5.2em;height:5.2em}#btnReload{right:.5em;bottom:7em}#btnCar{right:5.8em;bottom:5.7em}#btnSlow{right:11.6em;bottom:4.6em;width:4em;height:4em}#btnSlow.ready{filter:drop-shadow(0 0 .45em #ff4a1c) brightness(1.25);animation:rageP 1.1s ease-in-out infinite}@keyframes rageP{50%{filter:drop-shadow(0 0 .9em #ff3a10) brightness(1.5)}}#btnRoll{right:12.4em;bottom:0;width:4.4em;height:4.4em}#btnJump{right:17.1em;bottom:.2em;width:4em;height:4em}
 /* the cog under the map opens the menu */
 #btnMenu{position:absolute;right:calc(var(--r) + .2em);top:calc(var(--t) + 9em);width:3.3em;height:3.3em}
 #menu{display:none;z-index:6}#menu .card{max-width:560px}#menu h1{margin-bottom:10px}
@@ -170,7 +170,7 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-
 <div class="stick" id="stickMove"><i></i></div><div class="stick" id="stickAim"><i></i></div>
 <img class="ghost" id="wheel" src="hud/wheel.webp" alt="">
 <div id="drivePad"><div class="tbtn ghost" id="btnOut"><img src="hud/cardoor.webp" alt="Get out"></div><div class="tbtn ghost" id="btnRev"><img src="hud/reverse.webp" alt="Reverse"></div><div class="tbtn ghost" id="btnBrake"><img src="hud/brake.webp" alt="Brake"></div><div class="tbtn ghost" id="btnGas"><img src="hud/gas.webp" alt="Gas"></div></div>
-<div id="pad"><div class="tbtn ghost" id="btnReload"><img src="hud/reload.webp" alt="Reload"></div><div class="tbtn ghost" id="btnSlow"><img src="hud/hourglass.webp" alt="Slow time"></div><div class="tbtn ghost" id="btnCar"><img id="carIcon" src="hud/cardoor.webp" alt="Car, doors, rest"></div><div class="tbtn ghost" id="btnSlash"><img src="hud/knife.webp" alt="Slash"></div><div class="tbtn ghost" id="btnJump"><img src="hud/jump.webp" alt="Jump"></div><div class="tbtn ghost" id="btnRoll"><img src="hud/roll.webp" alt="Dodge roll"></div><div class="tbtn ghost" id="btnFire"><img src="hud/aim.webp" alt="Aim and fire"></div></div>
+<div id="pad"><div class="tbtn ghost" id="btnReload"><img src="hud/reload.webp" alt="Reload"></div><div class="tbtn ghost" id="btnSlow"><img src="hud/hourglass.webp" alt="Machete rage"></div><div class="tbtn ghost" id="btnCar"><img id="carIcon" src="hud/cardoor.webp" alt="Car, doors, rest"></div><div class="tbtn ghost" id="btnSlash"><img src="hud/knife.webp" alt="Slash"></div><div class="tbtn ghost" id="btnJump"><img src="hud/jump.webp" alt="Jump"></div><div class="tbtn ghost" id="btnRoll"><img src="hud/roll.webp" alt="Dodge roll"></div><div class="tbtn ghost" id="btnFire"><img src="hud/aim.webp" alt="Aim and fire"></div></div>
 <div class="tbtn ghost" id="btnMenu"><img src="hud/cog.webp" alt="Menu"></div>
 
 <div id="fade"></div>
@@ -195,9 +195,10 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-
     <li><b>By day</b> they are few and slow: leave the car and search for <b>petrol</b>, <b>food</b>, <b>ammunition</b> and <b>notes</b> that point to more</li>
     <li><b>By night</b> the streets fill: get behind the wheel, keep moving and run them down</li>
     <li><b>Every tower has a door</b>: lobby, stairs, floors of flats to search, and one barricaded <b>safe room</b> where they cannot see you and you can rest until dawn</li>
-    <li class="kb"><b>W S</b> move, <b>A D</b> turn, <b>Shift</b> run, <b>click</b> or <b>F</b> fire the shotgun, <b>Space</b> fight, <b>C</b> roll, <b>R</b> reload, <b>E</b> car, doors and rest, <b>M</b> map, <b>P</b> menu, hold <b>Q</b> to slow time</li>
-    <li><b>On foot</b>, by touch: <b>left thumb</b> walks him forward, back and sideways, a <b>swipe</b> on the right turns him and the view together; hold the big <b>sight</b> button to aim over his shoulder: he fires only once he is locked on one of them; run at a low obstacle and he hops it; the knife button fights: one tap a jab, two a jab and cross, three the whole combination: jab, cross, hook, low kick and an uppercut to finish; at night he can sprint flat out while his <b>breath</b> lasts, then has to get it back; the menu's <b>controls</b> can switch to the classic way, where the camera stays where you put it and he turns to face the way the left thumb points; the <b>radio</b> calls for help by day and by night: three faint arrows on the ground and a beam of light lead to the place, and it is marked on both maps; the <b>roll</b> button dives him forward out of trouble, untouchable while he rolls; the other buttons reload, slow time and use doors or the car; the <b>cog</b> is the menu</li>
-    <li><b>Controller</b>: left stick moves (steers in the car), right stick turns, <b>LT</b> aims and fires once locked on, <b>RT</b> punches (tap once, twice or three times for the combination; in the car: RT gas, LT brake and reverse), <b>A</b> jump, <b>B</b> or <b>RB</b> roll (a dive when aiming), <b>X</b> reload, <b>Y</b> car and doors, hold <b>LB</b> to slow time, <b>Start</b> menu, <b>Back</b> map</li>
+    <li class="kb"><b>W S</b> move, <b>A D</b> turn, <b>Shift</b> run, <b>click</b> or <b>F</b> fire the shotgun, <b>Space</b> fight, <b>C</b> roll, <b>R</b> reload, <b>E</b> car, doors and rest, <b>M</b> map, <b>P</b> menu, <b>Q</b> machete rage</li>
+    <li><b>Machete rage</b>: when <b>FOCUS</b> is full, tap the hourglass (Q, LB): the world crawls for five seconds while he draws two machetes, and every slash dashes him to the nearest one the stick points at and cuts it down. They can't hit back. Then FOCUS has to fill again</li>
+    <li><b>On foot</b>, by touch: <b>left thumb</b> walks him forward, back and sideways, a <b>swipe</b> on the right turns him and the view together; hold the big <b>sight</b> button to aim over his shoulder: he fires only once he is locked on one of them; run at a low obstacle and he hops it; the knife button fights: one tap a jab, two a jab and cross, three the whole combination: jab, cross, hook, low kick and an uppercut to finish; at night he can sprint flat out while his <b>breath</b> lasts, then has to get it back; the menu's <b>controls</b> can switch to the classic way, where the camera stays where you put it and he turns to face the way the left thumb points; the <b>radio</b> calls for help by day and by night: three faint arrows on the ground and a beam of light lead to the place, and it is marked on both maps; the <b>roll</b> button dives him forward out of trouble, untouchable while he rolls; the other buttons reload, start the machete rage and use doors or the car; the <b>cog</b> is the menu</li>
+    <li><b>Controller</b>: left stick moves (steers in the car), right stick turns, <b>LT</b> aims and fires once locked on, <b>RT</b> punches (tap once, twice or three times for the combination; in the car: RT gas, LT brake and reverse), <b>A</b> jump, <b>B</b> or <b>RB</b> roll (a dive when aiming), <b>X</b> reload, <b>Y</b> car and doors, <b>LB</b> machete rage, <b>Start</b> menu, <b>Back</b> map</li>
     <li><b>In the car</b>, by touch: <b>left thumb</b> steers; the pedals on the right are <b>gas</b>, <b>brake</b> and <b>reverse</b></li>
   </ul>
   <button class="go" id="startBtn">Start</button><p id="credits" style="margin:.8em 0 0;font-size:.62em;opacity:.6;line-height:1.35">The dead: &ldquo;Animated Zombie Characters Walking Dead Loop&rdquo; by LasquetiSpice (Sketchfab), CC BY 4.0. Elias: SK Military Survivalist. Motion capture: Adobe Mixamo.</p><button class="go alt" id="contBtn">Continue</button>
@@ -1490,7 +1491,7 @@ function spawnZombie(x, z) { const a = makeActor(ZNAMES[Math.floor(Math.random()
   zombies.push({ a, x, z, h: Math.random() * TAU, hp: 3, speed: (fast ? 3.1 : 0.85 + NOW.night * 0.4) * (0.85 + Math.random() * 0.3), fast, atk: 0, busy: 0, dead: false, dieT: 0, stuck: 0, avoidT: 0, avoidA: 0, alert: false, wT: 0, wA: 0, wM: false }); play(a, 'Idle'); a.outer.position.set(x, 0, z); }
 function freeSpot(minD, maxD, tries) { for (let t = 0; t < (tries || 60); t++) { const a = Math.random() * TAU, d = minD + Math.random() * (maxD - minD), x = P.x + Math.sin(a) * d, z = P.z + Math.cos(a) * d; if (x > 5 && z > 5 && x < W - 5 && z < H - 5 && isFree(x, z, 0.5)) return [x, z]; } return null; }
 let overT = 0;
-function reset() {
+function reset() { rageEnd();       /* round 39 */
   clearTimeout(overT); overT = 0;       // round 36: a quick restart does not get the old death screen over it
   if (typeof MS !== 'undefined') { if (MS.crate) freeObj(MS.crate); if (mAnim) { freeObj(mAnim.o); mAnim = null; } if (mDrop) { freeObj(mDrop.o); mDrop = null; } $('card').classList.remove('in'); $('banner').classList.remove('in'); MS = { i: 0, st: 'intro', t: 3, a: null, b: null, grp: [], k0: 0, need: 0, hold: 0, spawnT: 0, carry: false }; if (radio.box) { radio.msg.style.display = 'none'; radio.obj.textContent = ''; radio.box.classList.remove('on'); } }
   zombies.forEach(z => drop(z.a)); zombies.length = 0; decals.forEach(d => d.visible = false);
@@ -1505,7 +1506,7 @@ function reset() {
 }
 function say(t) { const c = $('caption'); c.textContent = t; c.style.opacity = 1; clearTimeout(say.t); say.t = setTimeout(() => { c.style.opacity = 0; }, 3200 + t.length * 45); }
 const KB_DECAY = 7;       // round 36: a blow throws them back over a few frames (distance = speed / KB_DECAY) instead of in one jump
-function kill(z, fx, fz) { if (z.dead) return; z.dead = true; z.dieT = 0; z.fall = Math.atan2(fx || -Math.sin(z.h), fz || -Math.cos(z.h)); kills++; play(z.a, 'Death', true, 0.08); splat(z.x + (z.kvx || 0) / KB_DECAY, z.z + (z.kvz || 0) / KB_DECAY, 1.2); P.slow = Math.min(1, P.slow + 0.12);       // round 36: the blood pool goes where the knocked-back body ends up
+function kill(z, fx, fz) { if (z.dead) return; z.dead = true; z.dieT = 0; z.fall = Math.atan2(fx || -Math.sin(z.h), fz || -Math.cos(z.h)); kills++; play(z.a, 'Death', true, 0.08); splat(z.x + (z.kvx || 0) / KB_DECAY, z.z + (z.kvz || 0) / KB_DECAY, 1.2); if (!rageOn()) P.slow = Math.min(1, P.slow + 0.1);       // round 36: the blood pool goes where the knocked-back body ends up
   if (Math.random() < 0.22) addPickup(z.x, z.z, 'ammo', true); }
 const BN = 160, bloodSprayGeo = new T.BufferGeometry(), bloodPos = new Float32Array(BN * 3).fill(-999), bloodV = new Float32Array(BN * 3), bloodL = new Float32Array(BN); let bloodI = 0, splatT = 0;
 bloodSprayGeo.setAttribute('position', new T.BufferAttribute(bloodPos, 3)); const bloodSprayPts = new T.Points(bloodSprayGeo, new T.PointsMaterial({ color: 0x6a0c08, size: 0.075, sizeAttenuation: true })); bloodSprayPts.frustumCulled = false; scene.add(bloodSprayPts);
@@ -1631,7 +1632,7 @@ function updatePlayer(dt) {
   let fwd = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) + (tm ? -sticks.move.y : 0), strafe = 0, turn = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0);
   if (locked || shooter()) strafe -= side; else turn += side;
   turn *= 0.72; if (PAD.on) { if (Math.abs(PAD.ly) > 0.2) fwd -= PAD.ly; if (shooter()) { if (Math.abs(PAD.lx) > 0.2) strafe += PAD.lx; turn -= PAD.rx * (0.3 + 0.55 * Math.abs(PAD.rx)); } else turn -= PAD.lx * (0.2 + 0.36 * Math.abs(PAD.lx)) + PAD.rx * (0.16 + 0.3 * Math.abs(PAD.rx)); }
-  const wantShot = ((touchMode && (fireHeld || fireTap > 0)) || PAD.lt > 0.4) && P.busy <= 0; fireTap -= dt;
+  const wantShot = ((touchMode && (fireHeld || fireTap > 0)) || PAD.lt > 0.4) && P.busy <= 0 && !rageOn(); fireTap -= dt;
   if (!shooter() && !wantShot && Math.abs(turn) < 0.02 && !mouseTurn && Math.hypot(fwd, strafe) < 0.15 && sticks.aim.id === null && P.busy <= 0) { let nz = null, nd = 2.4; zombies.forEach(z => { if (z.dead || !z.alert) return; const d = Math.hypot(z.x - P.x, z.z - P.z); if (d < nd) { nd = d; nz = z; } });       // he hears one coming: he turns to face it
     if (nz) { const da = wrap(Math.atan2(nz.x - P.x, nz.z - P.z) - P.ang); P.ang = wrap(P.ang + clamp(da, -3 * dt, 3 * dt)); } }
   if (tm) { const sx = sticks.move.x; if (shooter()) { if (Math.abs(sx) > 0.15) strafe += sx; if (Math.abs(fwd) < 0.15) fwd = 0; } else { turn -= sx * (0.2 + 0.36 * Math.abs(sx)) * (wantShot ? 0.5 : 1); if (Math.abs(fwd) < 0.22) fwd = 0; } }       // sideways on the left thumb turns him; a small dead zone lets him turn on the spot
@@ -1645,8 +1646,8 @@ function updatePlayer(dt) {
     if (im > 0.12) { const cy = camYaw, wx = Math.sin(cy) * iy - Math.cos(cy) * ix, wz = Math.cos(cy) * iy + Math.sin(cy) * ix, ta = Math.atan2(wx, wz), da = wrap(ta - P.ang);
       P.ang = wrap(P.ang + clamp(da, -11 * dt, 11 * dt)); fwd = im * (Math.abs(da) > 1.9 ? 0.35 : 1); P.inW = [wx, wz]; } else fwd = 0; }       // P.inW: round 36, which way the stick points in the world, for the roll
   P.tv += (turn * 2.7 - P.tv) * Math.min(1, dt * 8); P.ang = wrap(P.ang + P.tv * dt - mouseTurn * 0.0028);       // the turn builds up and dies away
-  if (wantJump && !P.car && P.hp > 0) startJump();       // the jump button (J or V, LB, the touch arrow)
-  P.rollCd -= dt; if (wantRoll && !P.roll && P.rollCd <= 0 && P.combo < 0 && !P.jump && !P.car) { startRoll(P.inW ? (P.inW[0] * -Math.cos(P.ang) + P.inW[1] * Math.sin(P.ang)) / (Math.hypot(P.inW[0], P.inW[1]) || 1) : (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + (tm ? sticks.move.x : 0) + (PAD.on ? PAD.lx : 0)); P.rollCd = 1.05; P.aimCam = 0; sfx('whoosh', 0.55); play(hero, 'Idle', true, 0.04); }
+  if (wantJump && !P.car && P.hp > 0 && !rageOn()) startJump();       // the jump button (J or V, LB, the touch arrow)
+  P.rollCd -= dt; if (wantRoll && !rageOn() && !P.roll && P.rollCd <= 0 && P.combo < 0 && !P.jump && !P.car) { startRoll(P.inW ? (P.inW[0] * -Math.cos(P.ang) + P.inW[1] * Math.sin(P.ang)) / (Math.hypot(P.inW[0], P.inW[1]) || 1) : (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + (tm ? sticks.move.x : 0) + (PAD.on ? PAD.lx : 0)); P.rollCd = 1.05; P.aimCam = 0; sfx('whoosh', 0.55); play(hero, 'Idle', true, 0.04); }
   if (P.roll) { P.roll.t += dt; P.busy = Math.max(P.busy, P.roll.T - P.roll.t); if (P.roll.t >= P.roll.T) { P.roll = null; P.busy = 0; sfx('bump', 0.25); } }
   // the fire button: he raises the gun and swings with your thumb; a light pull toward the nearest one helps the sight onto it, and he fires once he is on it
   dragT -= dt; if (fireDX) { P.ang = wrap(P.ang - fireDX * 0.0065); fireDX = 0; dragT = 0.35; }
@@ -1677,7 +1678,7 @@ function updatePlayer(dt) {
   const ox = P.x + fx * 1.05 + rx * 0.2, oz = P.z + fz * 1.05 + rz * 0.2; let tgt = null, td = 13;      // the muzzle: out front, on the gun-hand side
   zombies.forEach(z => { if (z.dead) return; const vx = z.x - ox, vz = z.z - oz, d = Math.hypot(vx, vz); if (d > td || d < 0.4) return; if (Math.abs(wrap(Math.atan2(vx, vz) - P.ang)) > (P.roll && P.roll.dive ? 0.7 : 0.18) + 0.5 / d) return; if (rayWall(ox, oz, vx / d, vz / d, d) < d - 0.2) return; tgt = z; td = d; });
   if (tgt) P.aimT = Math.max(P.aimT, 0.3);
-  const pull = mouseDown || keys.KeyF, trigger = (pull && aimK > 0.75) || (wantShot && aimK > 0.86 && !!lock && lockOn);       // the gun is always up before it fires       // the sight button only aims: he fires when he is on one of them, never at nothing
+  const pull = (mouseDown || keys.KeyF) && !rageOn(), trigger = (pull && aimK > 0.75) || (wantShot && aimK > 0.86 && !!lock && lockOn);       // the gun is always up before it fires       // the sight button only aims: he fires when he is on one of them, never at nothing
   P.aimCam = pull || wantShot ? 0.75 : Math.min(P.aimCam, 0.05) - dt;
   if (P.reload > 0) { if (trigger && P.mag > 0 && !wantReload) P.reload = 0;       // a shell already in the tube beats a full tube later
     else { P.reload -= dt; if (P.reload <= 0) { P.mag++; P.reserve--; sfx('shell'); if (P.mag < MAG && P.reserve > 0) P.reload = 0.42; else { sfx('pump'); P.fireCd = Math.max(P.fireCd, 0.4); } } } }
@@ -1698,6 +1699,7 @@ function updatePlayer(dt) {
   }
   if (P.pumpT > 0) { P.pumpT -= dt; if (P.pumpT <= 0) sfx('pump'); }
   laser.visible = P.aimT > 0; if (laser.visible) { laser.position.set(ox, 1.4 + P.y, oz); laser.rotation.y = P.ang; laser.scale.z = Math.max(0.1, rayWall(ox, oz, fx, fz, 13)); }
+  if (rageOn()) { rageStep(dt, fwd, strafe, wantSlash); wantSlash = false; P.slashQ = false; }       /* round 39: in the rage a tap is a dash and a cut, not the combination */
   if (P.slashQ && P.combo < 0) { P.slashQ = false; wantSlash = true; }       // round 36: a tap that came too late for the chain starts the next one
   if (wantSlash && P.combo >= 0) { if (P.comboMax === 0 && P.combo > COMBO[1].at) P.slashQ = true; else P.comboMax = P.comboMax === 0 ? 1 : 5; wantSlash = false; }       // another tap while he is still striking carries on into the next part
   if (wantSlash && P.slashCd <= 0 && !P.roll && !P.jump) {
@@ -1786,8 +1788,8 @@ function updateZombies(dt) {
     if (!P.car) pushOut(z, 0.36, P.x, P.z, 0.36, 0.8);
     for (let j = 0; j < i; j++) { const o = zombies[j]; if (!o.dead && pushOut(z, 0.36, o.x, o.z, 0.36, 0.5)) pushOut(o, 0.36, z.x, z.z, 0.36, 0.5); }
     if (sp > 0 && (!chase || d > reach + 0.4)) { if (Math.hypot(z.x - ox, z.z - oz) < sp * dt * 0.35) { z.stuck += dt; if (z.stuck > 0.3) { if (chase) { z.avoidA = Math.atan2(tx, tz) + (Math.random() < 0.5 ? 1 : -1) * (1.1 + Math.random() * 0.9); z.avoidT = 0.7 + Math.random(); } else z.wT = 0; z.stuck = 0; } } else z.stuck = Math.max(0, z.stuck - dt); }
-    if (chase && d < (P.car ? 2.9 : 1.25) && (!P.car || Math.abs(P.car.v) < 2.5) && z.atk <= 0 && z.busy <= 0) { z.atk = P.car ? 1.5 : 1.1; z.busy = 0.6; play(a, Math.random() < 0.5 ? 'Punch_Left' : 'Punch_Right', true, 0.05); z.hitAt = 0.3; }
-    if (z.hitAt !== undefined) { z.hitAt -= dt; if (z.hitAt <= 0) { z.hitAt = undefined; if (!over && !P.roll && Math.hypot(P.x - z.x, P.z - z.z) < (P.car ? 3.2 : 1.6)) { if (P.car) { P.hp -= 3; P.hurtT = 0; if (warnCar <= 0) { say("THEY'RE ON THE CAR. SITTING STILL IS HOW IT ENDS."); warnCar = 25; } } else { P.hp -= 12; P.hurtT = 0; splat(P.x, P.z, 0.4); } if (P.hp <= 0) why = 'them'; } } }
+    if (chase && d < (P.car ? 2.9 : 1.25) && (!P.car || Math.abs(P.car.v) < 2.5) && z.atk <= 0 && z.busy <= 0 && !rageOn()) { z.atk = P.car ? 1.5 : 1.1; z.busy = 0.6; play(a, Math.random() < 0.5 ? 'Punch_Left' : 'Punch_Right', true, 0.05); z.hitAt = 0.3; }
+    if (z.hitAt !== undefined) { z.hitAt -= dt; if (rageOn()) z.hitAt = undefined; else if (z.hitAt <= 0) { z.hitAt = undefined; if (!over && !P.roll && Math.hypot(P.x - z.x, P.z - z.z) < (P.car ? 3.2 : 1.6)) { if (P.car) { P.hp -= 3; P.hurtT = 0; if (warnCar <= 0) { say("THEY'RE ON THE CAR. SITTING STILL IS HOW IT ENDS."); warnCar = 25; } } else { P.hp -= 12; P.hurtT = 0; splat(P.x, P.z, 0.4); } if (P.hp <= 0) why = 'them'; } } }
     if (z.busy <= 0 && a.acts) { const c = sp < 0.05 ? 'Idle' : sp > 2 ? 'Run' : 'Walk'; play(a, c); const ac = a.acts[c]; if (ac && c !== 'Idle') ac.timeScale = c === 'Walk' ? clamp(sp / NAT.z_walk, 0.6, 2.6) : clamp(sp / NAT.z_run, 0.6, 1.5); /* the zombie shuffle is slow: sped up to the pace they really cover */ }
     z.y = (z.y || 0) + (groundY(z.x, z.z) - (z.y || 0)) * Math.min(1, dt * 11); a.outer.position.set(z.x, z.y, z.z); a.outer.rotation.y = z.h; if (d < 40) tint(a, z.x, z.z, 0);
   }
@@ -1824,7 +1826,7 @@ function updateCamera(dt) {
     camera.position.x = hx + ox * Math.cos(a) - oz * Math.sin(a); camera.position.z = hz + ox * Math.sin(a) + oz * Math.cos(a);
     camera.position.x += (hx - camera.position.x) * 0.42 * finEnv; camera.position.y += (hy + 0.5 - camera.position.y) * 0.35 * finEnv; camera.position.z += (hz - camera.position.z) * 0.42 * finEnv;
     camera.lookAt(camL.x + (hx - camL.x) * finEnv, camL.y + (hy - 0.15 - camL.y) * finEnv, camL.z + (hz - camL.z) * finEnv); } else camera.lookAt(camL);
-  { const fov = (portrait ? 84 : 72) * (1 - 0.16 * k) * (1 - 0.22 * finEnv); if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * e(5); camera.updateProjectionMatrix(); } }       // and the picture closes in a little
+  { const fov = (portrait ? 84 : 72) * (1 - 0.16 * k) * (1 - 0.22 * finEnv) * (RAGE ? 1 - 0.12 * RAGE.k - 0.1 * RAGE.flash : 1); if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * e(5); camera.updateProjectionMatrix(); } }       // and the picture closes in a little
   { const r = el('reticle'), show = k > 0.45 && !over; r.style.opacity = show ? 1 : 0; if (show) { if (lockT && !lockT.dead) _m0.set(lockT.x, 1.15 + (lockT.y || 0), lockT.z); else _m0.set(P.x - bx * 12, 1.25 + py, P.z - bz * 12); _m0.project(camera); r.style.transform = 'translate(' + ((_m0.x + 1) / 2 * innerWidth).toFixed(1) + 'px,' + ((1 - _m0.y) / 2 * innerHeight).toFixed(1) + 'px)'; r.classList.toggle('lock', !!lockT && lockedOn); } }
   if (shakeA > 0.002) { camera.position.x += (Math.random() - 0.5) * shakeA; camera.position.y += (Math.random() - 0.5) * shakeA; camera.position.z += (Math.random() - 0.5) * shakeA; }
   if (dbg.cam) { camera.position.set(dbg.cam[0], dbg.cam[1], dbg.cam[2]); camera.lookAt(dbg.cam[3], dbg.cam[4], dbg.cam[5]); }
@@ -2069,7 +2071,7 @@ function hud() {
   const hunted = zombies.reduce((n, z) => n + (z.alert && !z.dead ? 1 : 0), 0), safe = safeHere(), th = safe ? 'HIDDEN' : hunted >= 3 ? 'HUNTED' : NOW.night > 0.5 ? 'HIGH' : NOW.night > 0 ? 'RISING' : 'LOW';
   set('threatN', NOW.name + ' · ' + (safe ? '' : 'THREAT ') + th + ' · ' + kills + ' DOWN'); $('threatN').className = safe ? '' : hunted >= 3 ? 'crit' : NOW.night > 0.5 ? 'warn' : '';
   set('placeN', zone ? zone.t.name + (zone.t.shop ? '' : ' · ' + (zone.n ? 'FLOOR ' + zone.n : 'LOBBY')) : '');
-  hudW('hpFill', clamp(P.hp, 0, 100)); hudC('hpFill', P.hp < 30 ? 'crit' : ''); hudW('foodFill', P.food); hudC('foodFill', P.food < 20 ? 'crit' : P.food < 40 ? 'warn' : ''); hudW('slowFill', (P.slow * 100)); { hudW('breathFill', breath * 100); hudC('breathFill', winded ? 'crit' : breath < 0.35 ? 'warn' : ''); const bv = (NOW.night > 0.45 || breath < 0.999) && !P.car; hudD('breathRow', bv ? '' : 'none'); hudD('fuelRow', bv ? 'none' : ''); set('breathN', Math.round(breath * 100) + '%'); }
+  hudW('hpFill', clamp(P.hp, 0, 100)); hudC('hpFill', P.hp < 30 ? 'crit' : ''); hudW('foodFill', P.food); hudC('foodFill', P.food < 20 ? 'crit' : P.food < 40 ? 'warn' : ''); hudW('slowFill', (P.slow * 100)); hudC('slowFill', rageOn() ? 'crit' : ''); { const rd = P.slow >= 0.999 && !P.car && !rageOn(), bs = $('btnSlow'); if (bs.classList.contains('ready') !== rd) bs.classList.toggle('ready', rd); }       /* round 39: the rage button glows when the meter is full */ { hudW('breathFill', breath * 100); hudC('breathFill', winded ? 'crit' : breath < 0.35 ? 'warn' : ''); const bv = (NOW.night > 0.45 || breath < 0.999) && !P.car; hudD('breathRow', bv ? '' : 'none'); hudD('fuelRow', bv ? 'none' : ''); set('breathN', Math.round(breath * 100) + '%'); }
   set('hpN', Math.round(clamp(P.hp, 0, 100)) + '%'); set('foodN', Math.round(P.food) + '%'); set('slowN', Math.round(P.slow * 100) + '%'); set('fuelN', Math.round(c.fuel) + '%');
   hudW('fuelFill', c.fuel); hudC('fuelFill', c.fuel < 10 ? 'crit' : c.fuel < 25 ? 'warn' : '');
   set('ammoN', P.car ? (c.rev ? 'R' : c.gear) + ' · ' + Math.round(Math.abs(c.v) * 3.6) + ' KM/H' : P.mag + ' / ' + P.reserve);
@@ -2139,16 +2141,16 @@ function frame(now) {
     ate = pz !== paused;       // round 36: the press that closed the menu or map is not also a jump or roll
     if (!paused && !ate && started && !over) { if (padHit(0)) wantJump = true; if (padHit(1) || padHit(5)) wantRoll = true; if (padHit(2)) wantReload = true; if (padHit(3)) wantCar = true; if (!driving && PAD.rt > 0.5 && !(PAD.prt > 0.5)) wantSlash = true; } }       // round 28: RT punches, A jumps, B (or RB) rolls, X reloads, Y car and doors, LB held slows time
   if (letterOpen() && (padHit(0) || padHit(1))) letterClose();
-  if (paused) { last = now; mouseTurn = 0; wantSlash = wantReload = wantCar = wantRoll = wantJump = false; return; }       // round 36: keys pressed while paused do not fire on resume
+  if (paused) { last = now; mouseTurn = 0; wantSlash = wantReload = wantCar = wantRoll = wantJump = false; if (RAGE) RAGE.tapQ = false; return; }       // round 36: keys pressed while paused do not fire on resume
   let real = Math.min(0.05, (now - last) / 1000); last = now; if (shakeA > 0) shakeA = Math.max(0, shakeA - real * 0.55);
   if (hitStop > 0) { hitStop -= real; real *= 0.06; }
   if (finT > 0) { finT -= real; finE += real; const sm = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }; finEnv = sm(finE / 0.35) * (1 - sm((finE - (finDur - 0.6)) / 0.6)); real *= 1 - 0.8 * finEnv; } else finEnv = 0;       // eased into slow motion, and out again
   if (POST) POST.fin = finEnv;       // the world all but stops for a beat as the finisher lands (round 34: the red edge is drawn by the finishing pass, not a page overlay)
-  const slowBtn = keys.KeyQ || slowHeld || PAD.b[4]; if (P.slow <= 0.02) slowDry = true; else if (!slowBtn || P.slow > 0.15) slowDry = false;       // round 36: held on an empty meter it stays off, no flicker
-  const slowing = started && !over && ((slowBtn && !slowDry && P.slow > 0.02) || diveSlow());       // the dive-shot slows the world by itself
-  if (slowing) P.slow = Math.max(0, P.slow - real / 5); else if (started) P.slow = Math.min(1, P.slow + real / 40);
-  const dtW = real * (slowing ? 0.3 : 1), dtP = real * (slowing ? 0.65 : 1); time += dtW;
-  if (POST) POST.slow += ((slowing ? 1 : 0) - POST.slow) * Math.min(1, real * 8);       // round 34: slow motion drains the colour through the finishing pass (it was a CSS filter on the whole screen, costly on phones)
+  rageInput(!!(keys.KeyQ || slowHeld || PAD.b[4])); const rs = rageTick(real), raging = !!rs;       // round 39: the slow button is now a tap that starts the machete rage on a full meter
+  const slowing = started && !over && !raging && diveSlow();       // the dive-shot still slows the world by itself
+  if (slowing) P.slow = Math.max(0, P.slow - real / 5); else if (started && !raging) P.slow = Math.min(1, P.slow + real / 45);
+  const dtW = real * (raging ? rs[0] : slowing ? 0.3 : 1), dtP = real * (raging ? rs[1] : slowing ? 0.65 : 1); time += dtW;
+  if (POST) { POST.slow += ((slowing || raging ? 1 : 0) - POST.slow) * Math.min(1, real * 8); POST.rage = RAGE.k; POST.flash = RAGE.flash; }       // round 34: slow motion drains the colour through the finishing pass (it was a CSS filter on the whole screen, costly on phones)
   if (started && !over) { tick(dtW); updatePlayer(dtP); missionTick(dtW); uiTick(real); mSteps(MS.st === 'go' || MS.st === 'act' || MS.st === 'goB' ? mCur() : null);
     if (mDrop) { mDrop.t += real; const k = Math.min(1, mDrop.t / 0.5); mDrop.o.position.y = mDrop.y1 + 1.6 * (1 - k * k); mDrop.o.children[0].material.opacity = 0.8 * (1 - k) + 0.3; if (mDrop.t > 6) { freeObj(mDrop.o); mDrop = null; } }
     if (beamFlash > 0) beamFlash -= real; } else if (hero) { hero.outer.position.set(P.x, 0, P.z); hero.outer.rotation.y = P.ang; tint(hero, P.x, P.z, 0); }       // title and end screens: he stands where he is, lit like the street
@@ -2420,6 +2422,7 @@ function comboRoot() {}
 function runPose() {}
 function handGrip() {}
 function comboPose(a) {       // the combination: each move plays its own clip, stretched so its blow lands on the game's hit time
+  if (a === hero && rageOn() && ragePose()) return;       /* round 39: the rage draw and cuts */
   if (a !== hero || P.combo < 0) return; const t = P.combo; let mi = 0; while (mi + 1 < COMBO.length && mi + 1 <= P.comboMax && t >= COMBO[mi + 1].at) mi++;       // never past the last move he was asked for
   const m = COMBO[mi], K = m.k; if (!K) return; const end = mi === 1 && P.comboMax === 1 ? COMBO_CUT[1][1] : mi + 1 < COMBO.length ? COMBO[mi + 1].at : COMBO_END;
   let ct; if (t < m.hit) ct = K[1] + (t - m.at) / Math.max(1e-3, m.hit - m.at) * (K[2] - K[1]);
@@ -2565,7 +2568,7 @@ function letterShow(head, title, body, steps, foot, btn, pic) {       // a paper
 
 window.__h = { P: () => P, hero: () => hero, zombies: () => zombies, combo: () => ({ COMBO, COMBO_END, COMBO_CUT }), spawn: (x, z) => spawnZombie(x, z), poseAt: (n, t) => poseAt(hero, n, t), shotgun: () => makeShotgun(hero), comic: k => comicPlay(k, () => {}), probe: () => { const fx = Math.sin(P.ang), fz = Math.cos(P.ang), out = []; let past = false; for (let d = 0.45; d <= 2.75; d += 0.1) { const lx = P.x + fx * d, lz = P.z + fz * d, f = isFree(lx, lz, 0.36); if (!f) past = true; out.push(d.toFixed(2) + (f ? ' free' : ' blocked') + (past && f ? ' gy ' + (groundY(lx, lz) - groundY(P.x, P.z)).toFixed(2) + ' low ' + lowPath(P.x, P.z, fx, fz, d) + ' top ' + lowTop(P.x, P.z, fx, fz, d).toFixed(2) + ' car ' + cars.some(c => carCircles(c).some(q => { const t = clamp((q[0] - P.x) * fx + (q[1] - P.z) * fz, 0, d); return Math.hypot(P.x + fx * t - q[0], P.z + fz * t - q[1]) < 1.35; })) : '')); } return { block: P.block, busy: P.busy, out }; }, lows: r => { const out = []; for (const b of colBins) for (const c of b) if (c.h > 0.2 && c.h < 1.02 && !c.nov && Math.hypot((c.x0 + c.x1) / 2 - P.x, (c.z0 + c.z1) / 2 - P.z) < (r || 25) && !out.includes(c)) out.push(c); return out.map(c => [c.x0, c.z0, c.x1, c.z1, c.h].map(v => +v.toFixed(2))); }, mission: i => { const m = STORY.missions[i]; letterShow('RADIO TRANSMISSION · MISSION ' + (i + 1), m.title.toUpperCase(), m.letter || m.call, m.steps, 'TEST', undefined, 'comic/m' + (i + 1) + '.webp'); }, dive: side => { P.roll = null; return startDive(side, Math.sin(P.ang), Math.cos(P.ang)); } };       // for checking the moves from the console
 /* ---------- the controller setup (round 30): menu > Controller asks for each action in turn and the player presses the button they want for it ---------- */
-const PAD_STEPS = [[0, 'JUMP', 'A'], [1, 'ROLL / DODGE', 'B'], [2, 'RELOAD', 'X'], [3, 'CAR AND DOORS', 'Y'], [4, 'SLOW TIME (hold)', 'LB'], [5, 'ROLL, a second button', 'RB'], [6, 'AIM AND FIRE', 'LT'], [7, 'PUNCH', 'RT'], [8, 'MAP', 'Back / Select'], [9, 'MENU', 'Start']];
+const PAD_STEPS = [[0, 'JUMP', 'A'], [1, 'ROLL / DODGE', 'B'], [2, 'RELOAD', 'X'], [3, 'CAR AND DOORS', 'Y'], [4, 'MACHETE RAGE (tap)', 'LB'], [5, 'ROLL, a second button', 'RB'], [6, 'AIM AND FIRE', 'LT'], [7, 'PUNCH', 'RT'], [8, 'MAP', 'Back / Select'], [9, 'MENU', 'Start']];
 let padUI = null;
 function padName(m) { return m === null || m === undefined ? '—' : typeof m === 'number' ? 'button ' + m : 'axis ' + m.a + (m.d > 0 ? '+' : '−'); }
 function padSetupUI() {
@@ -2646,11 +2649,90 @@ function postRender() {
     blurMat.uniforms.t.value = POST.bB.texture; blurMat.uniforms.dir.value.set(0, 1 / POST.bA.height); renderer.setRenderTarget(POST.bA); renderer.render(postScene, postCam);
     U.tS.value = POST.rt.texture; U.tB.value = POST.bA.texture; U.time.value = performance.now() / 1000;
     U.sat.value = 1 - 0.78 * f - 0.7 * sl; U.con.value = 1 + 0.12 * f + 0.15 * sl; U.bri.value = 1 + 0.3 * f + 0.1 * sl;       // the same grade the CSS filter gave
-    U.vig.value = 0.3 + 0.35 * f; U.red.value = 0.75 * f; U.bloom.value = 0.45 + 0.45 * NOW.night;
+    const rg = POST.rage, fl = POST.flash; U.bri.value += 0.9 * fl; U.vig.value = 0.3 + 0.35 * f + 0.2 * rg; U.red.value = 0.75 * f + 0.4 * rg;       // round 39: the rage brings up a red edge, and a white flash as the blades come out
+    U.bloom.value = 0.45 + 0.45 * NOW.night;
     postQuad.material = compMat; renderer.setRenderTarget(null); renderer.render(postScene, postCam);
   } catch (err) { POST.ok = false; console.warn('finishing pass off:', err); renderer.setRenderTarget(null); renderer.render(scene, camera); }
 }
-POST = { rt: null, bA: null, bB: null, w: 0, h: 0, slow: 0, fin: 0, ok: true };
+/* ---------- round 39: the machete rage. A tap on a full FOCUS meter: the world all but stops while he draws two machetes, then for five seconds it crawls while he cuts through them ---------- */
+var RAGE = { live: false, tapQ: false, t: 0, draw: 0, lunge: null, q: false, side: 1, prev: false, k: 0, flash: 0, glow: 0 };
+const RAGE_DRAW = 0.5, RAGE_T = 5, RAGE_REACH = 7, RAGE_CONE = 0.5, RAGE_CUT = { L: ['hook', 0.28, 0.53, 0.95], R: ['jab_cross', 0.56, 0.68, 0.95] }, RAGE_ROAR = ['z_scream', 0.35, 1.5];       // RAGE_CONE: cos 60°; the cuts: [clip, start, the instant it lands, end] like the combination
+window.addEventListener('keydown', e => { if (e.code === 'KeyQ' && !e.repeat && RAGE) RAGE.tapQ = true; }); { const b = $('btnSlow'); if (b) b.addEventListener('pointerdown', () => { if (RAGE) RAGE.tapQ = true; }); }
+function rageOn() { return !!RAGE && RAGE.t > 0; }       // RAGE is still undefined while partG first sets up the run
+function makeMachete() {       // a long, plain, chipped blade on a black grip: built along the hand like the knife, edge up past the thumb
+  const pos = [], col = [], add = (g, hex) => { g = g.toNonIndexed(); const c = new T.Color(hex); pos.push(...g.attributes.position.array); for (let i = 0; i < g.attributes.position.count; i++) col.push(c.r, c.g, c.b); };
+  add(new T.CylinderGeometry(0.017, 0.019, 0.14, 6).rotateX(Math.PI / 2).translate(0, 0, 0.012), 0x141110);       // grip
+  for (let i = 0; i < 3; i++) add(new T.CylinderGeometry(0.0195, 0.0195, 0.006, 6).rotateX(Math.PI / 2).translate(0, 0, -0.03 + i * 0.03), 0x3a2a1c);       // its rivets and wrap
+  add(new T.BoxGeometry(0.06, 0.012, 0.016).translate(0, 0, 0.088), 0x4a443e);       // a stub of a guard
+  add(new T.BoxGeometry(0.052, 0.006, 0.46).translate(0.004, 0, 0.32), 0x8d9398);       // the flat of the blade
+  add(new T.BoxGeometry(0.012, 0.0065, 0.46).translate(0.034, 0, 0.32), 0xe2e6e8);       // the bright edge
+  add(new T.BoxGeometry(0.01, 0.0065, 0.46).translate(-0.026, 0, 0.32), 0x55595d);       // the dark spine
+  add(new T.CylinderGeometry(0.0001, 0.034, 0.1, 3).rotateX(Math.PI / 2).scale(1, 0.18, 1).translate(0.008, 0, 0.6), 0xb4babe);       // the point, swept back
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+  const m = new T.MeshPhongMaterial({ vertexColors: true, shininess: 80, specular: 0xaaaaaa, emissive: 0x000000, side: T.DoubleSide }); m.userData.solid = true; const o = new T.Mesh(g, glowPatch(m, true)); o.frustumCulled = false; o.visible = false; return o;
+}
+function fitBladeSide(a, knife, S) {       // fitBlade for either fist
+  const B = a.bones, hand = B[S + 'Hand'], i1 = B[S + 'HandIndex1'], p1 = B[S + 'HandPinky1']; if (!hand || !i1 || !p1) return false;
+  a.outer.updateMatrixWorld(true); const wp = o => o.getWorldPosition(new T.Vector3()), I = wp(i1), Pn = wp(p1), H = wp(hand), m = wp(B[S + 'HandMiddle1'] || i1);
+  const grip = I.clone().add(Pn).multiplyScalar(0.5).lerp(H, 0.15), along = I.clone().sub(Pn), up = m.clone().sub(H); fixTo(hand, grip, along, up, knife); knife.translateZ(-0.03); return true;
+}
+function rageBlades(show) {       // built the first time this body needs them (a new run makes a new body)
+  if (!hero || !hero.bones) return; if (!hero.machetes && show) { hero.machetes = []; for (const S of ['Left', 'Right']) { const m = makeMachete(); if (fitBladeSide(hero, m, S)) { hero.machetes.push(m); hero.mats.push(m.material); } } }
+  if (hero.machetes) hero.machetes.forEach(m => { m.visible = show; });
+}
+function rageStart() {
+  RAGE.live = true; RAGE.t = RAGE_DRAW + RAGE_T; RAGE.draw = RAGE_DRAW; RAGE.lunge = null; RAGE.q = false; RAGE.flash = 1; RAGE.glow = 1;
+  P.combo = -1; P.slashQ = false; P.step = null; P.aimCam = 0; P.aimT = 0; P.vx = P.vz = 0; P.busy = Math.max(P.busy, RAGE_DRAW);
+  zombies.forEach(z => { z.hitAt = undefined; }); rageBlades(true); sfx('fin', 1); sfx('whoosh', 1); sfx('shift', 0.8); shakeA = Math.max(shakeA, 0.14);
+}
+function rageEnd() { if (!RAGE || !RAGE.live) return; RAGE.live = false; RAGE.t = 0;       // live: set while a rage is running, so its end always cleans up
+  RAGE.draw = 0; RAGE.lunge = null; RAGE.q = false; P.busy = 0; rageBlades(false); }
+function rageInput(btn) {       // the button is a tap now: it starts the rage only on a full meter, on foot
+  const edge = (btn && !RAGE.prev) || RAGE.tapQ; RAGE.prev = btn; RAGE.tapQ = false;       // tapQ: a tap shorter than a frame still counts
+  if (edge && !rageOn() && P.slow >= 0.999 && started && !over && !P.car && !P.roll && !P.jump && P.hp > 0) rageStart();
+}
+function rageTick(real) {       // the clock runs on real time; returns how fast the world and he run this frame
+  RAGE.k += ((rageOn() ? 1 : 0) - RAGE.k) * Math.min(1, real * 6); RAGE.flash = Math.max(0, RAGE.flash - real * 4); RAGE.glow = Math.max(rageOn() ? 0.25 : 0, RAGE.glow - real * 2.2);
+  if (hero && hero.machetes) hero.machetes.forEach(m => m.material.emissive.setRGB(0.9 * RAGE.glow, 0.32 * RAGE.glow, 0.12 * RAGE.glow));
+  if (!rageOn()) { if (RAGE.live) rageEnd(); return null; }
+  if (P.car || P.hp <= 0 || over || !started) { rageEnd(); return null; }
+  RAGE.t -= real; RAGE.draw = Math.max(0, RAGE.draw - real); P.slow = clamp(RAGE.t / (RAGE_DRAW + RAGE_T), 0, 1);
+  if (RAGE.t <= 0) { rageEnd(); P.slow = 0; sfx('shift', 0.5); return null; }
+  return RAGE.draw > 0 ? [0.04, 0.12] : [0.15, 1];
+}
+function rageSlash(fwd, strafe) {       // a tap: he throws himself at the nearest one the stick points at and cuts it down
+  const fx = Math.sin(P.ang), fz = Math.cos(P.ang); let dx = fx, dz = fz, aimed = true;
+  if (P.inW) { dx = P.inW[0]; dz = P.inW[1]; } else if (Math.hypot(fwd, strafe) > 0.2) { dx = fx * fwd - fz * strafe; dz = fz * fwd + fx * strafe; } else aimed = false;       // the stick left alone: the nearest one anywhere, those in front first
+  const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
+  let best = null, bs = 1e9; zombies.forEach(z => { if (z.dead) return; const vx = z.x - P.x, vz = z.z - P.z, d = Math.hypot(vx, vz); if (d > RAGE_REACH) return; const c = d < 1.2 ? 1 : (vx * dx + vz * dz) / d; if (aimed && c < RAGE_CONE) return; if (d > 1.2 && rayWall(P.x, P.z, vx / d, vz / d, d) < d - 0.3) return; const sc = d + (1 - c) * (aimed ? 6 : 1.5); if (sc < bs) { bs = sc; best = z; } });
+  RAGE.side = -RAGE.side; const side = RAGE.side > 0 ? 'L' : 'R';
+  if (best) { const vx = best.x - P.x, vz = best.z - P.z, d = Math.hypot(vx, vz), ux = vx / (d || 1), uz = vz / (d || 1), go = Math.max(0, d - 0.9);
+    P.ang = Math.atan2(ux, uz); RAGE.lunge = { t: 0, T: 0.12 + 0.02 * go, x0: P.x, z0: P.z, x1: P.x + ux * go, z1: P.z + uz * go, z: best, ux, uz, side, hit: false }; }
+  else { P.ang = Math.atan2(dx, dz); RAGE.lunge = { t: 0, T: 0.16, x0: P.x, z0: P.z, x1: P.x, z1: P.z, z: null, ux: dx, uz: dz, side, hit: false }; }
+  P.vx = P.vz = 0; sfx('whoosh', 0.85);
+}
+function rageHit(L) {       // the blade lands: the one he went for, and any other close in front, go down
+  let got = 0; zombies.forEach(z => { if (z.dead) return; const vx = z.x - P.x, vz = z.z - P.z, d = Math.hypot(vx, vz); if (z === L.z ? d < 1.9 : d < 1.5 && (d < 0.5 || (vx * L.ux + vz * L.uz) / d > 0.3)) { hurtZ(z, z.hp + 5, L.ux * 1.6, L.uz * 1.6); bloodBurst(z); got++; } });
+  slashFx.visible = true; slashFx.life = 0.5; slashFx.position.set(P.x, 1.1 + P.y, P.z); slashFx.rotation.set(L.side === 'L' ? 0.25 : -0.25, P.ang + (L.side === 'L' ? Math.PI / 2 : -Math.PI / 2), 0); slashFx.scale.set(2.0, 1, 2.0); if (!slashFx.material.map) { slashFx.material.map = slashTex; slashFx.material.needsUpdate = true; }
+  if (got) { sfx('stab', 1); shakeA = Math.max(shakeA, 0.1); hitStop = Math.max(hitStop, 0.035); RAGE.glow = 1; } else sfx('whoosh', 0.4);
+}
+function rageStep(dt, fwd, strafe, slash) {       // inside updatePlayer while the rage is on: taps, the dash, the cut
+  if (RAGE.draw > 0) { if (slash) RAGE.q = true; P.vx = P.vz = 0; return; }
+  if (slash) { if (RAGE.lunge) RAGE.q = true; else rageSlash(fwd, strafe); }
+  if (!RAGE.lunge && RAGE.q) { RAGE.q = false; rageSlash(fwd, strafe); }
+  const L = RAGE.lunge; if (!L) return; L.t += dt; const s = Math.min(1, L.t / L.T), e = 1 - (1 - s) * (1 - s);
+  P.x = L.x0 + (L.x1 - L.x0) * e; P.z = L.z0 + (L.z1 - L.z0) * e; collide(P, zone ? 0.3 : 0.36); P.vx = P.vz = 0; P.busy = Math.max(P.busy, 0.05);
+  if (L.z && !L.z.dead && !L.hit) P.ang = Math.atan2(L.z.x - P.x, L.z.z - P.z);
+  if (!L.hit && s >= 1) { L.hit = true; rageHit(L); }
+  if (L.t >= L.T + 0.13) RAGE.lunge = null;
+}
+if (window.__game) window.__game.rage = () => RAGE;       // for checking it in the browser
+function ragePose() {       // the draw: a roar with the blades coming up; each cut: its clip stretched so the blade lands as the dash ends
+  if (RAGE.draw > 0) { const u = 1 - RAGE.draw / RAGE_DRAW; setClipTime(RAGE_ROAR[0], RAGE_ROAR[1] + (RAGE_ROAR[2] - RAGE_ROAR[1]) * u, 0.06); return true; }
+  const L = RAGE.lunge; if (!L) return false; const K = RAGE_CUT[L.side];
+  const ct = L.t < L.T ? K[1] + (L.t / L.T) * (K[2] - K[1]) : K[2] + clamp((L.t - L.T) / 0.13, 0, 1) * (K[3] - K[2]); setClipTime(K[0], ct, 0.05); return true;
+}
+POST = { rt: null, bA: null, bB: null, w: 0, h: 0, slow: 0, fin: 0, rage: 0, flash: 0, ok: true };
 { const fe = $('finFx'); if (fe) fe.style.display = 'none'; }
 padSetupUI(); bootGame();       // partG's start button waits until everything above is in place
 })();
