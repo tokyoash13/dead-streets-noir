@@ -393,7 +393,7 @@ function bill(k, x, z, h, r) { if (wet(x, z)) return; bills.push({ k, x, z, h })
 function sbox(k, x, z, len, h, dep, vert, lift) { if (wet(x, z)) return; sboxes.push({ k, x, z, len, h, dep, vert, y: lift || 0 }); const a = vert ? dep : len, b = vert ? len : dep; const cb = solidBox(x - a / 2, z - b / 2, x + a / 2, z + b / 2, h); if (len >= 1.5 && h >= 0.55) cb.hard = true; }      // a box with the side view painted on it
 function slab(key, x0, y0, z0, x1, y1, z1, solid) { slabs.push({ key, x0, y0, z0, x1, y1, z1 }); if (solid) solidBox(x0, z0, x1, z1, y1); }
 let wreckN = 0;
-function wreck(x, z, vert, burning) { if (wet(x, z) || wet(x + (vert ? 0 : 2), z + (vert ? 2 : 0)) || wet(x - (vert ? 0 : 2), z - (vert ? 2 : 0))) return; const i = burning ? [0, 3][wreckN % 2] : [1, 2, 4, 5, 0, 3][wreckN % 6], tall = i >= 3 && i <= 4; wreckN++; sboxes.push({ k: 'wreck' + i, x, z, len: 4.5, h: tall ? 1.95 : 1.5, dep: 1.9, vert, y: 0, car: true, flip: hash(wreckN, 3) < 0.5 }); const L = vert ? [1.9, 4.5] : [4.5, 1.9]; solidBox(x - L[0] / 2, z - L[1] / 2, x + L[0] / 2, z + L[1] / 2, 1.3).hard = true; if (burning) fire(x, z, 1.1, 1.5); }
+function wreck(x, z, vert, burning) { if (wet(x, z) || wet(x + (vert ? 0 : 2), z + (vert ? 2 : 0)) || wet(x - (vert ? 0 : 2), z - (vert ? 2 : 0))) return; const i = burning ? [0, 3][wreckN % 2] : [1, 2, 4, 5, 0, 3][wreckN % 6], tall = i >= 3 && i <= 4; wreckN++; sboxes.push({ k: 'wreck' + i, x, z, len: 3.85, h: tall ? 1.66 : 1.28, dep: 1.62, vert, y: 0, car: true, flip: hash(wreckN, 3) < 0.5 }); const L = vert ? [1.62, 3.85] : [3.85, 1.62];       /* round 38: cars 15% under life size, so the streets read wider */ solidBox(x - L[0] / 2, z - L[1] / 2, x + L[0] / 2, z + L[1] / 2, 1.3).hard = true; if (burning) fire(x, z, 1.1, 1.5); }
 function fence(x0, z0, x1, z1, gap) { const vert = x0 === x1, n = Math.round(Math.abs(vert ? z1 - z0 : x1 - x0) / 2.5); for (let i = 0; i < n; i++) { if (gap !== undefined && i === gap) continue; const a = (vert ? z0 : x0) + i * 2.5, b = a + 2.5; if (wet(vert ? x0 : a + 1, vert ? a + 1 : z0)) continue; cards.push(vert ? { k: 'fence', x0, z0: a, x1, z1: b, h: 2.3 } : { k: 'fence', x0: a, z0, x1: b, z1, h: 2.3 }); (vert ? solidBox(x0 - 0.08, a, x0 + 0.08, b, 1.0) : solidBox(a, z0 - 0.08, b, z0 + 0.08, 1.0)).nov = true; } }       // nov: wire taller than it is solid, not something to hop over
 function lamp(x, z, lit) { if (wet(x, z)) return; bill('lamp', x, z, 5.2, 0.15); if (lit) { lights.push({ x: x + 0.6, y: 4.9, z, R: 13, i: 1.1, c: [1, 0.85, 0.6], lamp: true }); lampGlow.push([x + 0.6, 4.95, z]); } }
 function fire(x, z, y, s) { if (wet(x, z)) return; lights.push({ x, y: y + 0.6, z, R: 8 + s * 2, i: 1.1, c: [1, 0.5, 0.15] }); fires.push([x, y, z, s]); smokes.push([x, y + s, z, 3 + s * 2]); }
@@ -887,12 +887,13 @@ tl.load('art/sky.jpg', t => { t.wrapS = T.RepeatWrapping; t.repeat.x = 3; sky.ma
 performance.measure('sprites', 't2');
 /* ---------- the car: the one rally car from the model folder, with wheels that roll and steer. A plain box stands in until it loads ---------- */
 const lit = new T.MeshLambertMaterial({ vertexColors: true });
+const CAR_S = 0.85;       // round 38: the pickup at 85% of life size (4.0 m), so it sits in the street the way the eye expects
 const shadowMat = new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.4, depthWrite: false });
 const shadowDisc = new T.CircleGeometry(1, 12).rotateX(-Math.PI / 2); shadowDisc.userData.shared = true;       // round 34: one disc for every shadow (it was a new one per character, never freed)
 const mkShadow = (sx, sz) => { const m = new T.Mesh(shadowDisc, shadowMat); m.position.y = 0.04; m.scale.set(sx, 1, sz); return m; };
 const CAR_START = { x: START[0] + 5.5, z: 39.2, h: Math.PI / 2 };
 const cars = [(() => { const g = new T.Group(), box = new T.Mesh(new T.BoxGeometry(1.8, 1.1, 4.3).translate(0, 0.75, 0), new T.MeshLambertMaterial({ color: 0xb8b8b4 })); g.add(box); g.add(mkShadow(1.3, 2.5)); scene.add(g);
-  return { g, mats: [box.material], s: CAR_START, x: CAR_START.x, z: CAR_START.z, h: CAR_START.h, v: 0, vl: 0, gear: 1, rpm: 950, load: 0, shiftT: 0, delta: 0, rev: false, lat: 0, lon: 0, braking: false, off: 1.15, fuel: 35, wheels: null, body: null, spin: 0, steer: 0, steerIn: 0 }; })()];
+  return { g, mats: [box.material], s: CAR_START, x: CAR_START.x, z: CAR_START.z, h: CAR_START.h, v: 0, vl: 0, gear: 1, rpm: 950, load: 0, shiftT: 0, delta: 0, rev: false, lat: 0, lon: 0, braking: false, off: 1.15 * CAR_S, fuel: 35, wheels: null, body: null, spin: 0, steer: 0, steerIn: 0 }; })()];
 const carCircles = c => { const sx = Math.sin(c.h) * c.off, sz = Math.cos(c.h) * c.off; return [[c.x + sx, c.z + sz], [c.x - sx, c.z - sz]]; };
 // Vehicles from the Slow Trail games (the user's own models, in their packed format): geometry with normals, uv and baked shade; paint laid over the shade picture, then aged with rust and grime
 function vmBytes(s) { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
@@ -918,10 +919,10 @@ function vmBuild(D, paintA, paintB, rustImg, patch) {       // returns { body: [
 
 function loadCar() {       // the pickup from the user's Slow Trail game, in faded tan and rust
   const c = cars[0], rust = new Image(); rust.src = 'art/rust.jpg';
-  fetch('cars/pick.json').then(r => r.json()).then(D => { D.vmk = 1.08; const V = vmBuild(D, 0x7d6a52, 0x534c43, rust, m => { m.userData.solid = true; return glowPatch(m, true); }), k = D.vmk, body = new T.Group(), wheels = {};
+  fetch('cars/pick.json').then(r => r.json()).then(D => { D.vmk = 1.08 * CAR_S; const V = vmBuild(D, 0x7d6a52, 0x534c43, rust, m => { m.userData.solid = true; return glowPatch(m, true); }), k = D.vmk, body = new T.Group(), wheels = {};
     V.body.forEach(m => body.add(m)); const wb = V.m.wb * k, tr = V.m.track * k, wr = V.m.wr * k;
     [['fl', tr / 2, wb / 2], ['fr', -tr / 2, wb / 2], ['rl', tr / 2, -wb / 2], ['rr', -tr / 2, -wb / 2]].forEach(w => { const p = new T.Group(); p.rotation.order = 'YXZ'; p.position.set(w[1], wr, w[2]); p.add(V.wheel(w[1])); body.add(p); wheels[w[0]] = p; });
-    c.g.remove(c.g.children[0]); c.g.add(body); c.mats = V.mats; c.wheels = wheels; c.body = body; c.off = 1.25; WHEEL_R = wr; }).catch(err => artLost.push('pick'));
+    c.g.remove(c.g.children[0]); c.g.add(body); c.mats = V.mats; c.wheels = wheels; c.body = body; c.off = 1.25 * CAR_S; WHEEL_R = wr; }).catch(err => artLost.push('pick'));
 }
 let WHEEL_R = 0.31;
 /* ---------- inside the towers. Every tower has a lobby and several floors laid out as ChatGPT drew them: a corridor, six flats, stairs at one end and a jammed lift at the other.
@@ -1385,7 +1386,7 @@ function sunShadows() {       // turn and stretch every shadow to the sun of thi
   const s = NOW.sun, hl = Math.hypot(s[0], s[2]) || 1, yaw = Math.atan2(s[0], s[2]), len = clamp(1.75 * hl / Math.max(0.12, s[1]), 0.7, 5), op = OPT.shadows && !zone ? 0.55 * (1 - NOW.night) : 0, cx = camera.position.x, cz = camera.position.z;
   const one = o => { const g = o.sunShadow; if (!g) return; g.visible = op > 0.01 && Math.hypot(o.position.x - cx, o.position.z - cz) < 40; o.children[0].visible = !g.visible; if (!g.visible) return; g.rotation.y = yaw - o.rotation.y; g.children[0].scale.z = len; g.children[0].material.opacity = op * clamp(1.6 / len, 0.45, 1); };
   if (hero) one(hero.outer); zombies.forEach(z => one(z.a.outer));
-  cars.forEach(c => { if (!c.shadow) { const m = new T.Mesh(new T.PlaneGeometry(2.1, 5.0).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: carShadowTex, color: 0x000000, transparent: true, opacity: 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.y = 0.04; m.renderOrder = 1; c.g.add(m); c.shadow = m; c.g.children.forEach(o => { if (o !== m && o.geometry && o.geometry.type === 'CircleGeometry') o.visible = false; }); }
+  cars.forEach(c => { if (!c.shadow) { const m = new T.Mesh(new T.PlaneGeometry(2.1 * CAR_S, 5.0 * CAR_S).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: carShadowTex, color: 0x000000, transparent: true, opacity: 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.y = 0.04; m.renderOrder = 1; c.g.add(m); c.shadow = m; c.g.children.forEach(o => { if (o !== m && o.geometry && o.geometry.type === 'CircleGeometry') o.visible = false; }); }
     const L = clamp(1.4 * hl / Math.max(0.12, s[1]), 0, 2.6) * (op > 0 ? 1 : 0), wx = -s[0] / hl * L * 0.5, wz = -s[2] / hl * L * 0.5, ch = Math.cos(-c.h), sh = Math.sin(-c.h); c.shadow.position.x = wx * ch + wz * sh; c.shadow.position.z = -wx * sh + wz * ch; c.shadow.scale.set(1 + L * 0.12, 1, 1 + L * 0.1); c.shadow.material.opacity = 0.35 + op * 0.45; });
 }
 let COMBO = [{ at: 0.0, hit: 0.13, dmg: 1.0, reach: 1.55, arc: 0.55, kb: 0.35 }, { at: 0.27, hit: 0.42, dmg: 1.2, reach: 1.65, arc: 0.55, kb: 0.5, shake: 0.07 }, { at: 0.64, hit: 0.82, dmg: 1.3, reach: 1.6, arc: 0.35, kb: 0.55 },
@@ -1663,7 +1664,7 @@ function updatePlayer(dt) {
   if (P.step) { if (P.combo < 0 || P.step.t <= 0) P.step = null; else { P.step.t -= dt; P.vx = Math.sin(P.ang) * P.step.v; P.vz = Math.cos(P.ang) * P.step.v; } }       // through the gap, shouldering them aside
   const sp = Math.hypot(P.vx, P.vz);       // he gathers speed and loses it over a few steps
   if (P.jump) { const j = P.jump; j.t += dt; const s = Math.min(1, j.t / j.T); P.x = j.x0 + (j.x1 - j.x0) * s; P.z = j.z0 + (j.z1 - j.z0) * s; P.jy = j.kind === 'hop' ? j.h * Math.sin(Math.PI * Math.min(1, s / 0.85)) : 4 * j.h * s * (1 - s); if (s >= 1) { P.jump = null; P.jy = 0; } }       // in the air: carried over in an arc
-  else { const px0 = P.x, pz0 = P.z; P.x += P.vx * dt; P.z += P.vz * dt; collide(P, zone ? 0.3 : 0.36); cars.forEach(c => carCircles(c).forEach(q => pushOut(P, 0.36, q[0], q[1], 1.0)));
+  else { const px0 = P.x, pz0 = P.z; P.x += P.vx * dt; P.z += P.vz * dt; collide(P, zone ? 0.3 : 0.36); cars.forEach(c => carCircles(c).forEach(q => pushOut(P, 0.36, q[0], q[1], CAR_S)));
     if (zone && sp > 0.5) { const mx = P.vx * dt, mz = P.vz * dt, got2 = (P.x - px0) * mx + (P.z - pz0) * mz; if (got2 < (mx * mx + mz * mz) * 0.5) for (const da of [0.5, -0.5, 1.0, -1.0, 1.4, -1.4]) { const c2 = Math.cos(da), s2 = Math.sin(da), tx = px0 + mx * c2 + mz * s2, tz = pz0 - mx * s2 + mz * c2; if (isFree(tx, tz, 0.3)) { P.x = tx; P.z = tz; break; } } }
     const want = (P.vx * fx + P.vz * fz) * dt, got = (P.x - px0) * fx + (P.z - pz0) * fz;       // pushing forward and getting nowhere: something low may be in the way
     if (fwd > 0.3 && sp > 1.5 && want > 0 && got < want * 0.45 && P.busy <= 0 && !onStair && !zone) { P.block += dt;
@@ -1752,13 +1753,13 @@ function driveCar(c, dt) {       // a real car in small: gears and revs, steerin
   const fx = Math.sin(c.h), fz = Math.cos(c.h); v = wx * fx + wz * fz; let vl = wx * fz - wz * fx; const pull = G * (c.braking && spd > 6 ? 0.7 : 1) * dt; vl = Math.abs(vl) <= pull ? 0 : vl - Math.sign(vl) * pull;
   c.lat += (clamp(v * yaw / 9.6, -1.3, 1.3) - c.lat) * Math.min(1, dt * 7);
   const ox = c.x, oz = c.z; c.x += (fx * v + fz * vl) * dt; c.z += (fz * v - fx * vl) * dt; let bump = false;
-  const small = []; carCircles(c).forEach(q => { const p = { x: q[0], z: q[1] }; if (carCollide(p, 1.05, small)) { c.x += p.x - q[0]; c.z += p.z - q[1]; bump = true; } });
+  const small = []; carCircles(c).forEach(q => { const p = { x: q[0], z: q[1] }; if (carCollide(p, 1.05 * CAR_S, small)) { c.x += p.x - q[0]; c.z += p.z - q[1]; bump = true; } });
   c.small = small;
   if (bump) { const mx = (c.x - ox) / dt, mz = (c.z - oz) / dt, nv = mx * fx + mz * fz, nl = mx * fz - mz * fx, lost = Math.hypot(v - nv, vl - nl); const vmax = Math.max(Math.abs(v), 0.5); v = clamp(nv * 0.96, -vmax, vmax); vl = clamp(nl * 0.7, -vmax, vmax);       // a shove out of a wall can never speed the truck up       // what is left after the wall: it scrapes along rather than stopping dead
     if (lost > 2.5) sfx('bump', clamp(lost / 14, 0.15, 1)); if (lost > 10) { P.hp -= (lost - 10) * 1.3; P.hurtT = 0; if (P.hp <= 0) why = 'crash'; } }
   c.v = v; c.vl = vl;
   const small2 = c.small || []; c.knockT = (c.knockT || 0) - dt; if (small2.length && !bump) { const rx = Math.cos(c.h), rz = -Math.sin(c.h); let lat = 0; small2.forEach(s => { lat += s[0] * rx + s[1] * rz; }); const side = Math.abs(lat) > 0.01 ? Math.sign(lat) : (hash(Math.floor(c.x), Math.floor(c.z)) < 0.5 ? 1 : -1);       // glance off to the side it was already going
-    const ox2 = c.x, oz2 = c.z; c.x += rx * side * 0.14; c.z += rz * side * 0.14; carCircles(c).forEach(q => { const p = { x: q[0], z: q[1] }; if (collide(p, 1.05)) { c.x = ox2; c.z = oz2; } });
+    const ox2 = c.x, oz2 = c.z; c.x += rx * side * 0.14; c.z += rz * side * 0.14; carCircles(c).forEach(q => { const p = { x: q[0], z: q[1] }; if (collide(p, 1.05 * CAR_S)) { c.x = ox2; c.z = oz2; } });
     if (c.knockT <= 0 && Math.abs(c.v) > 2) { c.vl = side * Math.min(4, 1 + Math.abs(c.v) * 0.15); c.v *= 0.92; c.knockT = 0.4; sfx('bump', clamp(Math.abs(c.v) / 20, 0.15, 0.6)); } }
 }
 const aliveN = () => { let n = 0; for (let i = 0; i < zombies.length; i++) if (!zombies[i].dead) n++; return n; }, corpseN = () => zombies.length - aliveN(), oldestCorpse = () => { let o = null; zombies.forEach(z => { if (z.dead && (!o || z.dieT > o.dieT)) o = z; }); return o; };
@@ -1780,7 +1781,7 @@ function updateZombies(dt) {
     z.h += wrap(ang - z.h) * Math.min(1, dt * 6);
     const ox = z.x, oz = z.z, reach = P.car ? 2.2 : 0.95; if (sp > 0 && (!chase || d > reach)) { z.x += Math.sin(z.h) * sp * dt; z.z += Math.cos(z.h) * sp * dt; }
     collide(z, 0.38); if (Sf[ix(Math.floor(z.x), Math.floor(z.z))]) { z.x = ox; z.z = oz; }       // they cannot get past a barricade
-    cars.forEach(c => carCircles(c).forEach(q => { if (pushOut(z, 0.38, q[0], q[1], 1.05) && Math.abs(c.v) > 4.5 && !z.dead) { kill(z, Math.sin(c.h) * Math.sign(c.v), Math.cos(c.h) * Math.sign(c.v)); c.v *= 0.93; sfx('hit', 0.8); } }));
+    cars.forEach(c => carCircles(c).forEach(q => { if (pushOut(z, 0.38, q[0], q[1], 1.05 * CAR_S) && Math.abs(c.v) > 4.5 && !z.dead) { kill(z, Math.sin(c.h) * Math.sign(c.v), Math.cos(c.h) * Math.sign(c.v)); c.v *= 0.93; sfx('hit', 0.8); } }));
     if (z.dead) continue;
     if (!P.car) pushOut(z, 0.36, P.x, P.z, 0.36, 0.8);
     for (let j = 0; j < i; j++) { const o = zombies[j]; if (!o.dead && pushOut(z, 0.36, o.x, o.z, 0.36, 0.5)) pushOut(o, 0.36, z.x, z.z, 0.36, 0.5); }
