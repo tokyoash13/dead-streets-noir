@@ -181,7 +181,7 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-
   <p id="mNote"></p>
   <div class="opt"><img src="hud/music.webp" alt=""><b>MUSIC</b><button data-vol="music" data-d="-1" aria-label="Music quieter">&minus;</button><span class="pips" id="pMusic"></span><button data-vol="music" data-d="1" aria-label="Music louder">+</button></div>
   <div class="opt"><img src="hud/sound.webp" alt=""><b>SOUND</b><button data-vol="sfx" data-d="-1" aria-label="Sound effects quieter">&minus;</button><span class="pips" id="pSfx"></span><button data-vol="sfx" data-d="1" aria-label="Sound effects louder">+</button></div>
-  <div class="opt"><img src="hud/eye.webp" alt=""><b>PICTURE</b><button data-rows="240">RETRO</button><button data-rows="340">NORMAL</button><button data-rows="540">SHARP</button><button data-rows="1080">FULL</button></div>
+  <div class="opt"><img src="hud/eye.webp" alt=""><b>PICTURE</b><button data-rows="340">RETRO</button><button data-rows="540">NORMAL</button><button data-rows="720">SHARP</button><button data-rows="1080">FULL</button></div>
   <div class="opt"><img src="hud/eye.webp" alt="" style="visibility:hidden"><b>CAMERA</b><button data-cam="free">FREE · STAYS PUT</button><button data-cam="follow">FOLLOWS HIM</button></div>
   <div class="opt"><img src="hud/eye.webp" alt="" style="visibility:hidden"><b>VIEW</b><button data-view="wide">WIDE</button><button data-view="close">CLOSE</button></div>
   <div class="opt"><img src="hud/eye.webp" alt="" style="visibility:hidden"><b>CONTROLS</b><button data-ctl="shooter">SHOOTER</button><button data-ctl="classic">CLASSIC</button></div>
@@ -643,8 +643,8 @@ const canvas = $('game'), renderer = new T.WebGLRenderer({ canvas, antialias: fa
 renderer.setPixelRatio(1); renderer.setClearColor(0x6c7277);
 const scene = new T.Scene(), camera = new T.PerspectiveCamera(72, 1, 0.3, 135); scene.fog = new T.Fog(0x6c7277, 10, 80);
 // about 340 rows, each a whole number of screen pixels
-const OPT = { music: 0.6, sfx: 0.8, rows: 340, smooth: false, shadows: true, view: 'wide' };       // view (round 34): 'wide' sits further back and higher, 'close' over his shoulder       // the settings in the menu; kept between visits where the browser allows it
-try { const o = JSON.parse(localStorage.getItem('dsn.opts') || 'null'); if (o) for (const k in OPT) if (typeof o[k] === typeof OPT[k]) OPT[k] = o[k]; } catch (err) {}
+const OPT = { music: 0.6, sfx: 0.8, rows: 540, smooth: false, shadows: true, view: 'wide', v: 2 };       // view (round 34): 'wide' sits further back and higher, 'close' over his shoulder       // the settings in the menu; kept between visits where the browser allows it
+try { const o = JSON.parse(localStorage.getItem('dsn.opts') || 'null'); if (o) { for (const k in OPT) if (typeof o[k] === typeof OPT[k]) OPT[k] = o[k]; if (!(o.v >= 2)) { if (o.rows === 340) OPT.rows = 540; else if (o.rows === 240) OPT.rows = 340; else if (o.rows === 540) OPT.rows = 720; OPT.v = 2; } } } catch (err) {}       // round 40: the old NORMAL (340 lines) moves up once to the new default, 540
 function resize() { const dpr = window.devicePixelRatio || 1, s = Math.max(1, Math.round(innerHeight * dpr / OPT.rows)), w = Math.ceil(innerWidth * dpr / s), h = Math.ceil(innerHeight * dpr / s); renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 84 : 72; camera.updateProjectionMatrix(); canvas.style.imageRendering = OPT.smooth ? 'auto' : ''; }
 addEventListener('resize', resize); resize();
 const amb = new T.AmbientLight(0xffffff, 1), sun = new T.DirectionalLight(0xffffff, 1); scene.add(amb); scene.add(sun); scene.add(sun.target);
@@ -681,7 +681,7 @@ function glowPatch(mat, noGlow, grain) {       // lets a standard material add t
     if (!noGlow) { v = 'attribute vec3 glow;\nvarying vec3 vGlow;\n' + v.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = glow * 1.6;'); f = 'uniform float uGlow;\nvarying vec3 vGlow;\n' + f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vGlow * uGlow * diffuseColor.rgb;'); }
     if (grain) { sh.uniforms.uDet = DETU; v = 'varying vec3 vWN;\n' + v.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvWN = normalize(mat3(modelMatrix) * objectNormal);');
       f = 'uniform sampler2D uDet; varying vec3 vWN;\n' + f.replace('#include <color_fragment>', '#include <color_fragment>\nif (uShK >= 0.0) { vec3 an = abs(vWN); vec2 du = an.y > 0.6 ? vWP.xz : (an.x > an.z ? vWP.zy : vWP.xy); float d1 = texture2D(uDet, du * 0.41).r, d2 = texture2D(uDet, du * 0.093 + 0.31).r, fd = 1.0 - smoothstep(10.0, 28.0, length(vWP - cameraPosition)); diffuseColor.rgb *= mix(1.0, (0.45 + 1.1 * d1) * (0.7 + 0.6 * d2), 0.55 * fd + 0.15); }'); }       // scratches, pits and stains in world space, strongest close to you
-    if (!mat.userData.solid) f = 'uniform vec3 uSeeA; uniform vec3 uSeeB;\n' + f.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n{ vec3 sab = uSeeB - uSeeA; float st = clamp(dot(vWP - uSeeA, sab) / max(1e-3, dot(sab, sab)), 0.0, 1.0), sr = length(vWP - (uSeeA + sab * st));\n float hole = st < 0.9 ? 1.0 - smoothstep(0.8 + st * 0.9, 1.5 + st * 1.2, sr) : 0.0; hole = max(hole, 1.0 - smoothstep(1.3, 2.4, length(vWP - uSeeA))); hole *= smoothstep(0.2, 0.45, vWP.y - uSeeB.y + 1.1);\n if (hole * 0.9 > fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))) discard; }');       // round 35: anything between the camera and him dissolves in a dither, so a wall or a post never hides what is coming
+    if (!mat.userData.solid) f = 'uniform vec3 uSeeA; uniform vec3 uSeeB;\n' + f.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n{ vec3 sab = uSeeB - uSeeA; float st = clamp(dot(vWP - uSeeA, sab) / max(1e-3, dot(sab, sab)), 0.0, 1.0), sr = length(vWP - (uSeeA + sab * st));\n float hole = st < 0.9 ? 1.0 - smoothstep(0.6 + st * 0.6, 1.1 + st * 0.8, sr) : 0.0; hole = max(hole, 1.0 - smoothstep(1.3, 2.4, length(vWP - uSeeA))); hole *= smoothstep(0.2, 0.45, vWP.y - uSeeB.y + 1.1);\n if (hole * 0.9 > fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))) discard; }');       // round 35: anything between the camera and him dissolves in a dither, so a wall or a post never hides what is coming
     f = 'uniform float uMist; uniform float uMistT;\n' + f.replace('#include <fog_fragment>', '#ifdef USE_FOG\n float fogFactor = smoothstep(fogNear, fogFar, fogDepth);\n float mh = 1.0 - smoothstep(0.0, 1.4, vWP.y), mn = 0.55 + 0.45 * sin(vWP.x * 0.21 + uMistT * 0.35) * sin(vWP.z * 0.17 - uMistT * 0.27);\n float mist = uMist * mh * mn * smoothstep(2.5, 16.0, fogDepth);\n gl_FragColor.rgb = mix(mix(gl_FragColor.rgb, fogColor * 1.6 + vec3(0.014, 0.016, 0.02), mist), fogColor, fogFactor);\n#endif');       // round 34: a low mist that lies along the ground and drifts, thicker a few metres off
     sh.vertexShader = v; sh.fragmentShader = f; };
   mat.customProgramCacheKey = () => (noGlow ? 'shade' : 'glowshade') + (grain ? '-g' : '') + (mat.userData.solid ? '-s' : '');
@@ -1286,7 +1286,7 @@ const muzzleLight = new T.PointLight(0xffa040, 0, 13, 1.4); scene.add(muzzleLigh
 const laser = new T.Mesh((() => { const g = new T.BoxGeometry(0.03, 0.03, 1); g.translate(0, 0, 0.5); return g; })(), new T.MeshBasicMaterial({ color: 0xff3020, transparent: true, opacity: 0.5, depthWrite: false })); laser.visible = false; scene.add(laser);
 const slashFx = new T.Mesh((() => { const g = new T.RingGeometry(0.55, 1.15, 16, 1, -0.75, 1.5).rotateX(-Math.PI / 2), uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)); uv.setXY(i, clamp((a + 0.75) / 1.5, 0, 1), Math.hypot(p.getX(i), p.getZ(i)) > 0.85 ? 1 : 0); } return g; })(), new T.MeshBasicMaterial({ map: null, color: 0xdfe6ec, side: T.DoubleSide, transparent: true, opacity: 0.35, depthWrite: false, blending: T.AdditiveBlending })); slashFx.visible = false; slashFx.position.y = 1.15; scene.add(slashFx); slashFx.rotation.order = 'YXZ';
 const AN = 260, ash = new T.BufferGeometry(), ashPos = new Float32Array(AN * 3); for (let i = 0; i < AN; i++) { ashPos[i * 3] = rr(-22, 22); ashPos[i * 3 + 1] = rr(0, 9); ashPos[i * 3 + 2] = rr(-22, 22); }
-ash.setAttribute('position', new T.BufferAttribute(ashPos, 3)); const ashPts = new T.Points(ash, new T.PointsMaterial({ color: 0xb9c0c8, size: 1, sizeAttenuation: false })); ashPts.frustumCulled = false; scene.add(ashPts);
+ash.setAttribute('position', new T.BufferAttribute(ashPos, 3)); const ashPts = new T.Points(ash, new T.PointsMaterial({ color: 0x8a8f96, size: 0.035, sizeAttenuation: true, transparent: true, opacity: 0.45, depthWrite: false })); ashPts.frustumCulled = false; scene.add(ashPts);       // round 40: soft flakes that shrink with distance, not bright one-pixel specks
 // supplies lying about: cards cut from the ChatGPT sheet that turn to face you
 const pickups = [], PICKH = { jerry: 0.62, food: 0.42, ammo: 0.36, med: 0.44, note: 0.4 };
 const outlineMat = new T.ShaderMaterial({ uniforms: { map: { value: atlas }, uT: { value: 0 } }, side: T.DoubleSide, fog: false,
@@ -1408,7 +1408,7 @@ function comboStep(dt, fx, fz) {       // runs the combination: each move turns 
         if (dies) finBlow(z, m.fin); hurtZ(z, dmg, vx / (d || 1) * kb, vz / (d || 1) * kb); if (!dies && z.busy < 0.35) z.busy = mi === 4 ? 0.7 : last ? 0.35 : 0.6; landed = true; } });
       if (m.blade) { slashFx.visible = true; slashFx.life = 1.1; slashFx.position.set(P.x, 1.05 + P.y, P.z); slashFx.rotation.set(0.2, P.ang + Math.PI / 2, 0); slashFx.scale.set(2.3, 1, 2.3); if (!slashFx.material.map) { slashFx.material.map = slashTex; slashFx.material.needsUpdate = true; } }
       if (landed && m.blade) zombies.forEach(z => { if (z.dead && z.dieT > 0.3) return; const d = Math.hypot(z.x - P.x, z.z - P.z); if (d <= m.reach + 0.4) bloodBurst(z); });       // the knife opens them up: blood thrown out along the cut
-      if (landed) { sfx(m.blade ? 'stab' : 'hit', mi >= 4 ? 1 : 0.6); if (m.shake) shakeA = Math.max(shakeA, m.shake); if (m.stop) hitStop = m.stop; } } });
+      if (landed) { sfx(m.blade ? 'stab' : 'hit', mi >= 4 ? 1 : 0.6); if (m.shake) shakeA = Math.max(shakeA, m.shake); if (m.stop) hitStop = m.stop; let nz = null, nd = 9; zombies.forEach(z => { const d = Math.hypot(z.x - P.x, z.z - P.z); if (d < nd && (!z.dead || z.dieT < 0.05)) { nd = d; nz = z; } }); feelLanded(nz, m.dmg); } } });       // round 40
   if (t1 >= endAt) { P.combo = -1; P.busy = 0; }
 }
 
@@ -1516,7 +1516,7 @@ function updateBlood(dt) { let any = false; for (let i = 0; i < BN; i++) { if (b
   if (bloodPos[i * 3 + 1] < 0.03) { bloodL[i] = 0; if (Math.random() < 0.08) splat(bloodPos[i * 3], bloodPos[i * 3 + 2], 0.18); } if (bloodL[i] <= 0) bloodPos[i * 3 + 1] = -999; } if (any) bloodSprayGeo.attributes.position.needsUpdate = true; splatT -= dt; }
 function finBlow(z, fin) {       // the blow that puts one down: a beat of stillness, then the world slows and the camera swings in on the two of them
   finFocus = z; if (finT <= 0) { finT = finDur = fin ? FIN_DUR : 1.35; finE = 0.22; finSide = Math.random() < 0.5 ? -1 : 1; } if (fin) sfx('fin', 1); hitStop = Math.max(hitStop, fin ? 0.1 : 0.08); shakeA = Math.max(shakeA, fin ? 0.18 : 0.12); bloodBurst(z); }       // only when the blow lands on one: a miss plays at full speed
-function hurtZ(z, dmg, kx, kz) { blood(z.x, 1.25 + (z.y || 0), z.z, kx || 0.01, kz, Math.round(6 + dmg * 6)); if (splatT <= 0) { sfx('splat', 0.45); splatT = 0.08; } z.hp -= dmg; z.alert = true; z.kvx = (z.kvx || 0) + (kx || 0) * KB_DECAY; z.kvz = (z.kvz || 0) + (kz || 0) * KB_DECAY; { const kl = Math.hypot(kx || 0, kz || 0) || 1; splat(z.x + (kx || 0) * 0.8 + (kx || 0) / kl * 0.5 + (Math.random() - 0.5) * 0.3, z.z + (kz || 0) * 0.8 + (kz || 0) / kl * 0.5 + (Math.random() - 0.5) * 0.3, 0.55, kx, kz); } if (z.hp <= 0) kill(z, kx, kz); else { z.hitAt = undefined; play(z.a, 'HitRecieve', true, 0.05); z.busy = Math.max(z.busy, 0.3); } }       // a spatter thrown the way the blow or the shot went
+function hurtZ(z, dmg, kx, kz) { hitSpark(z, kx, kz, dmg); blood(z.x, 1.25 + (z.y || 0), z.z, kx || 0.01, kz, Math.round(6 + dmg * 6)); if (splatT <= 0) { sfx('splat', 0.45); splatT = 0.08; } z.hp -= dmg; z.alert = true; z.kvx = (z.kvx || 0) + (kx || 0) * KB_DECAY; z.kvz = (z.kvz || 0) + (kz || 0) * KB_DECAY; { const kl = Math.hypot(kx || 0, kz || 0) || 1; splat(z.x + (kx || 0) * 0.8 + (kx || 0) / kl * 0.5 + (Math.random() - 0.5) * 0.3, z.z + (kz || 0) * 0.8 + (kz || 0) / kl * 0.5 + (Math.random() - 0.5) * 0.3, 0.55, kx, kz); } if (z.hp <= 0) kill(z, kx, kz); else { z.hitAt = undefined; play(z.a, 'HitRecieve', true, 0.05); z.busy = Math.max(z.busy, 0.3); } }       // a spatter thrown the way the blow or the shot went
 
 /* ---------- supplies, notes and the lines that go with them (story, captions and note texts written by ChatGPT) ---------- */
 const SAY = { dawn: "ANOTHER MORNING. THE CITY HASN'T KILLED ME YET.", noon: 'THE SUN IS HIGH. SO ARE THE CHANCES OF FINDING SOMETHING USEFUL.', dusk: "DAYLIGHT IS LEAVING. THAT'S WHEN THE STREETS GET HONEST.", night: "THEY'RE WAKING UP. TIME TO GET BEHIND SOME STEEL.",
@@ -1647,7 +1647,8 @@ function updatePlayer(dt) {
       P.ang = wrap(P.ang + clamp(da, -11 * dt, 11 * dt)); fwd = im * (Math.abs(da) > 1.9 ? 0.35 : 1); P.inW = [wx, wz]; } else fwd = 0; }       // P.inW: round 36, which way the stick points in the world, for the roll
   P.tv += (turn * 2.7 - P.tv) * Math.min(1, dt * 8); P.ang = wrap(P.ang + P.tv * dt - mouseTurn * 0.0028);       // the turn builds up and dies away
   if (wantJump && !P.car && P.hp > 0 && !rageOn()) startJump();       // the jump button (J or V, LB, the touch arrow)
-  P.rollCd -= dt; if (wantRoll && !rageOn() && !P.roll && P.rollCd <= 0 && P.combo < 0 && !P.jump && !P.car) { startRoll(P.inW ? (P.inW[0] * -Math.cos(P.ang) + P.inW[1] * Math.sin(P.ang)) / (Math.hypot(P.inW[0], P.inW[1]) || 1) : (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + (tm ? sticks.move.x : 0) + (PAD.on ? PAD.lx : 0)); P.rollCd = 1.05; P.aimCam = 0; sfx('whoosh', 0.55); play(hero, 'Idle', true, 0.04); }
+  P.rollCd -= dt; if (wantRoll) P.rollQ = 0.28; P.rollQ = (P.rollQ || 0) - dt;       // round 40: a roll pressed a moment too early still happens
+  if (P.rollQ > 0 && !rageOn() && !P.roll && P.rollCd <= 0 && !P.jump && !P.car) { P.rollQ = 0; if (P.combo >= 0) { P.combo = -1; P.busy = 0; P.step = null; P.faceA = undefined; P.slashQ = false; } /* and it cuts any combination short */ startRoll(P.inW ? (P.inW[0] * -Math.cos(P.ang) + P.inW[1] * Math.sin(P.ang)) / (Math.hypot(P.inW[0], P.inW[1]) || 1) : (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + (tm ? sticks.move.x : 0) + (PAD.on ? PAD.lx : 0)); P.rollCd = 1.05; P.aimCam = 0; sfx('whoosh', 0.55); play(hero, 'Idle', true, 0.04); }
   if (P.roll) { P.roll.t += dt; P.busy = Math.max(P.busy, P.roll.T - P.roll.t); if (P.roll.t >= P.roll.T) { P.roll = null; P.busy = 0; sfx('bump', 0.25); } }
   // the fire button: he raises the gun and swings with your thumb; a light pull toward the nearest one helps the sight onto it, and he fires once he is on it
   dragT -= dt; if (fireDX) { P.ang = wrap(P.ang - fireDX * 0.0065); fireDX = 0; dragT = 0.35; }
@@ -1700,7 +1701,9 @@ function updatePlayer(dt) {
   if (P.pumpT > 0) { P.pumpT -= dt; if (P.pumpT <= 0) sfx('pump'); }
   laser.visible = P.aimT > 0; if (laser.visible) { laser.position.set(ox, 1.4 + P.y, oz); laser.rotation.y = P.ang; laser.scale.z = Math.max(0.1, rayWall(ox, oz, fx, fz, 13)); }
   if (rageOn()) { rageStep(dt, fwd, strafe, wantSlash); wantSlash = false; P.slashQ = false; }       /* round 39: in the rage a tap is a dash and a cut, not the combination */
-  if (P.slashQ && P.combo < 0) { P.slashQ = false; wantSlash = true; }       // round 36: a tap that came too late for the chain starts the next one
+  if (wantSlash && (P.roll || P.jump) && !rageOn()) { P.slashQ = true; P.slashQT = 0.35; wantSlash = false; }       // round 40: a tap during a roll or jump is kept for when he lands
+  if (P.slashQ && P.combo < 0 && P.slashQT !== undefined && !P.roll && !P.jump) { P.slashQT -= dt; if (P.slashQT <= 0) { P.slashQ = false; P.slashQT = undefined; } }
+  if (P.slashQ && P.combo < 0 && !P.roll && !P.jump) { P.slashQ = false; P.slashQT = undefined; wantSlash = true; }       // round 36: a tap that came too late for the chain starts the next one
   if (wantSlash && P.combo >= 0) { if (P.comboMax === 0 && P.combo > COMBO[1].at) P.slashQ = true; else P.comboMax = P.comboMax === 0 ? 1 : 5; wantSlash = false; }       // another tap while he is still striking carries on into the next part
   if (wantSlash && P.slashCd <= 0 && !P.roll && !P.jump) {
     P.combo = 0; P.comboMax = 0; P.busy = 0.34; P.vx = P.vz = 0;
@@ -1767,6 +1770,7 @@ function driveCar(c, dt) {       // a real car in small: gears and revs, steerin
 const aliveN = () => { let n = 0; for (let i = 0; i < zombies.length; i++) if (!zombies[i].dead) n++; return n; }, corpseN = () => zombies.length - aliveN(), oldestCorpse = () => { let o = null; zombies.forEach(z => { if (z.dead && (!o || z.dieT > o.dieT)) o = z; }); return o; };
 const zcap = () => Math.round(Math.min(6, 3 + NOW.day) + (Math.min(16, 11 + NOW.day) - Math.min(6, 3 + NOW.day)) * NOW.night);       // a handful by day, a street full at night, more each day you last
 function updateZombies(dt) {
+  let atkN = 0; for (const o of zombies) if (!o.dead && o.hitAt !== undefined) atkN++;       // round 40: how many are already winding up to strike
   for (let i = zombies.length - 1; i >= 0; i--) {
     const z = zombies[i], a = z.a;
     if (z.kvx || z.kvz) { const p = { x: z.x + z.kvx * dt, z: z.z + z.kvz * dt }; collide(p, 0.38); z.x = p.x; z.z = p.z; const f = Math.exp(-KB_DECAY * dt); z.kvx *= f; z.kvz *= f; if (Math.abs(z.kvx) + Math.abs(z.kvz) < 0.05) z.kvx = z.kvz = 0; if (z.dead) { a.outer.position.x = z.x; a.outer.position.z = z.z; } }       // round 36: the knock-back slide, the dead included
@@ -1777,7 +1781,8 @@ function updateZombies(dt) {
     if (safeHere()) z.alert = false; else if (d < 11 + NOW.night * 7 && rayWall(z.x, z.z, tx / (d || 1), tz / (d || 1), d, 1.6) >= d - 0.2) z.alert = true; if (d > 30) z.alert = false;
     z.gT = (z.gT === undefined ? Math.random() * 4 : z.gT) - dt; if (z.gT <= 0 && d < 26 && started && !over && !paused) { const sxr = -Math.cos(camYaw), szr = Math.sin(camYaw); groan(-(tx * sxr + tz * szr) / (d || 1), 0.5 * Math.pow(1 - d / 26, 1.3) * (z.alert ? 1 : 0.45), 0.85 + Math.random() * 0.35, z.fast); z.gT = z.alert ? 1.6 + Math.random() * 2.5 * (0.4 + d / 26) : 5 + Math.random() * 7; }
     const chase = started && !over && z.alert; z.busy -= dt; z.atk -= dt; let ang = z.h, sp = 0;
-    if (chase) { if (z.avoidT > 0) { z.avoidT -= dt; ang = z.avoidA; } else ang = Math.atan2(tx, tz); sp = z.speed; }
+    if (chase) { if (z.avoidT > 0) { z.avoidT -= dt; ang = z.avoidA; } else ang = Math.atan2(tx, tz); sp = z.speed;
+      if (!P.car && d < 2.4 && z.hitAt === undefined && atkN >= 2) { z.orb = z.orb || (Math.random() < 0.5 ? 1 : -1); ang = Math.atan2(tx, tz) + z.orb * (d < 1.5 ? 2.1 : 1.45); sp = Math.min(z.speed, 0.9); } }       // round 40: the rest wait their turn, circling just out of reach
     else { z.wT -= dt; if (z.wT <= 0) { z.wA = Math.random() * TAU; z.wT = 2 + Math.random() * 4; z.wM = Math.random() < 0.6; } ang = z.wA; sp = z.wM ? 0.6 : 0; }
     if (z.busy > 0) sp = 0;
     z.h += wrap(ang - z.h) * Math.min(1, dt * 6);
@@ -1788,8 +1793,9 @@ function updateZombies(dt) {
     if (!P.car) pushOut(z, 0.36, P.x, P.z, 0.36, 0.8);
     for (let j = 0; j < i; j++) { const o = zombies[j]; if (!o.dead && pushOut(z, 0.36, o.x, o.z, 0.36, 0.5)) pushOut(o, 0.36, z.x, z.z, 0.36, 0.5); }
     if (sp > 0 && (!chase || d > reach + 0.4)) { if (Math.hypot(z.x - ox, z.z - oz) < sp * dt * 0.35) { z.stuck += dt; if (z.stuck > 0.3) { if (chase) { z.avoidA = Math.atan2(tx, tz) + (Math.random() < 0.5 ? 1 : -1) * (1.1 + Math.random() * 0.9); z.avoidT = 0.7 + Math.random(); } else z.wT = 0; z.stuck = 0; } } else z.stuck = Math.max(0, z.stuck - dt); }
-    if (chase && d < (P.car ? 2.9 : 1.25) && (!P.car || Math.abs(P.car.v) < 2.5) && z.atk <= 0 && z.busy <= 0 && !rageOn()) { z.atk = P.car ? 1.5 : 1.1; z.busy = 0.6; play(a, Math.random() < 0.5 ? 'Punch_Left' : 'Punch_Right', true, 0.05); z.hitAt = 0.3; }
+    if (chase && d < (P.car ? 2.9 : 1.25) && (!P.car || Math.abs(P.car.v) < 2.5) && z.atk <= 0 && z.busy <= 0 && !rageOn() && (P.car || atkN < 2)) { atkN++; z.atk = P.car ? 1.5 : 1.3; z.busy = ZWIND + 0.3; play(a, Math.random() < 0.5 ? 'Punch_Left' : 'Punch_Right', true, 0.05); { const ac = a.acts && a.acts[a.cur]; if (ac) ac.timeScale = 0.3 / ZWIND; } z.hitAt = ZWIND; }       // round 40: two at a time on foot, each with a wind-up you can see
     if (z.hitAt !== undefined) { z.hitAt -= dt; if (rageOn()) z.hitAt = undefined; else if (z.hitAt <= 0) { z.hitAt = undefined; if (!over && !P.roll && Math.hypot(P.x - z.x, P.z - z.z) < (P.car ? 3.2 : 1.6)) { if (P.car) { P.hp -= 3; P.hurtT = 0; if (warnCar <= 0) { say("THEY'RE ON THE CAR. SITTING STILL IS HOW IT ENDS."); warnCar = 25; } } else { P.hp -= 12; P.hurtT = 0; splat(P.x, P.z, 0.4); } if (P.hp <= 0) why = 'them'; } } }
+    feelFlash(a, z, dt);
     if (z.busy <= 0 && a.acts) { const c = sp < 0.05 ? 'Idle' : sp > 2 ? 'Run' : 'Walk'; play(a, c); const ac = a.acts[c]; if (ac && c !== 'Idle') ac.timeScale = c === 'Walk' ? clamp(sp / NAT.z_walk, 0.6, 2.6) : clamp(sp / NAT.z_run, 0.6, 1.5); /* the zombie shuffle is slow: sped up to the pace they really cover */ }
     z.y = (z.y || 0) + (groundY(z.x, z.z) - (z.y || 0)) * Math.min(1, dt * 11); a.outer.position.set(z.x, z.y, z.z); a.outer.rotation.y = z.h; if (d < 40) tint(a, z.x, z.z, 0);
   }
@@ -1804,13 +1810,13 @@ function updateCamera(dt) {
   const c = P.car, ins = inside(), portrait = innerWidth < innerHeight; let yawT, dist, ht, ahead, lookY;
   if (c) { yawT = c.h; dist = 8 + Math.abs(c.v) * 0.14; ht = 4.3; ahead = 4.5; lookY = 1.4; }
   else if (ins) { yawT = P.ang; dist = 3.3; ht = 9.4; ahead = 1; lookY = 0.6; }      // inside a ruin the camera lifts up and looks down over the walls
-  else if (OPT.view === 'wide') { yawT = P.ang; dist = 8.4; ht = 5.6; ahead = 4.6; lookY = 1.2; }       // round 34: the wide view shows who is coming from the sides
+  else if (OPT.view === 'wide') { yawT = P.ang; dist = 7.2; ht = 4.7; ahead = 4.2; lookY = 1.25; }       // round 40: a little closer, so he and they are big enough to read       // round 34: the wide view shows who is coming from the sides
   else { yawT = P.ang; dist = 5.8; ht = 3.7; ahead = 3.8; lookY = 1.5; }
   const aimingNow = P.aimCam > 0 || aimK > 0.05; if (freeCamOn() && !c && !aimingNow) { camYaw = wrap(camYaw + camOrbit); yawT = camYaw; } camOrbit = 0;
   if (portrait) { dist *= 1.15; ht *= 1.15; }
   if (camSnap) { if (!freeCamOn() || c) camYaw = yawT; camDist = camD = dist; camHt = ht; camAh = ahead; camLY = lookY; }
   const e = r => 1 - Math.exp(-dt * r);       // eases at the same pace whatever the frame rate
-  camYaw += wrap(yawT - camYaw) * e(c ? 3.2 : shooter() && !ins ? 14 : 4.2);       // shooter: the view keeps right up with the swipe camDist += (dist - camDist) * e(2.2); camHt += (ht - camHt) * e(2.2); camAh += (ahead - camAh) * e(2.2); camLY += (lookY - camLY) * e(2.2);
+  camYaw += wrap(yawT - camYaw) * e(c ? 3.2 : shooter() && !ins ? 14 : 4.2); camDist += (dist - camDist) * e(2.2); camHt += (ht - camHt) * e(2.2); camAh += (ahead - camAh) * e(2.2); camLY += (lookY - camLY) * e(2.2);       // shooter: the view keeps right up with the swipe (round 40: the easing after this comment had been commented out)
   const bx = -Math.sin(camYaw), bz = -Math.cos(camYaw); let d = camDist;
   if (!ins) { const ray = (ox, oz) => rayWall(P.x + ox, P.z + oz, bx, bz, camDist + 0.6, camHt - 0.4); d = clamp(Math.min(ray(0, 0), ray(-bz * 0.35, bx * 0.35), ray(bz * 0.35, -bx * 0.35)) - 0.6, 1.6, camDist); }       // a wall behind: the camera slides closer along the same line (checked a little either side, so it doesn't flicker); its angle never changes
   camD += (d - camD) * e(d < camD ? 12 : 3);       // in quickly when a wall is behind, out slowly
@@ -1825,8 +1831,8 @@ function updateCamera(dt) {
   camera.position.copy(camP); if (finEnv > 0.001 && !c) { const f = finFocus, hx = f ? (P.x + f.x) / 2 : P.x, hy = 1.15 + P.y, hz = f ? (P.z + f.z) / 2 : P.z, a = finSide * 0.6 * finEnv, ox = camera.position.x - hx, oz = camera.position.z - hz;       // swings round the two of them and closes in
     camera.position.x = hx + ox * Math.cos(a) - oz * Math.sin(a); camera.position.z = hz + ox * Math.sin(a) + oz * Math.cos(a);
     camera.position.x += (hx - camera.position.x) * 0.42 * finEnv; camera.position.y += (hy + 0.5 - camera.position.y) * 0.35 * finEnv; camera.position.z += (hz - camera.position.z) * 0.42 * finEnv;
-    camera.lookAt(camL.x + (hx - camL.x) * finEnv, camL.y + (hy - 0.15 - camL.y) * finEnv, camL.z + (hz - camL.z) * finEnv); } else camera.lookAt(camL);
-  { const fov = (portrait ? 84 : 72) * (1 - 0.16 * k) * (1 - 0.22 * finEnv) * (RAGE ? 1 - 0.12 * RAGE.k - 0.1 * RAGE.flash : 1); if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * e(5); camera.updateProjectionMatrix(); } }       // and the picture closes in a little
+    camera.lookAt(camL.x + (hx - camL.x) * finEnv, camL.y + (hy - 0.15 - camL.y) * finEnv, camL.z + (hz - camL.z) * finEnv); } else { const fc = c ? null : feelCam(camera, dt); if (fc) camera.lookAt(camL.x + (fc[0] - camL.x) * fc[3], camL.y + (fc[1] - camL.y) * fc[3], camL.z + (fc[2] - camL.z) * fc[3]); else camera.lookAt(camL); }       // round 40: each blow of a combination, closer in
+  { const fov = (portrait ? 84 : 72) * (1 - 0.16 * k) * (1 - 0.22 * finEnv) * (RAGE ? 1 - 0.12 * RAGE.k - 0.1 * RAGE.flash : 1) * (FEEL ? 1 - 0.1 * FEEL.k : 1); if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * e(5); camera.updateProjectionMatrix(); } }       // and the picture closes in a little
   { const r = el('reticle'), show = k > 0.45 && !over; r.style.opacity = show ? 1 : 0; if (show) { if (lockT && !lockT.dead) _m0.set(lockT.x, 1.15 + (lockT.y || 0), lockT.z); else _m0.set(P.x - bx * 12, 1.25 + py, P.z - bz * 12); _m0.project(camera); r.style.transform = 'translate(' + ((_m0.x + 1) / 2 * innerWidth).toFixed(1) + 'px,' + ((1 - _m0.y) / 2 * innerHeight).toFixed(1) + 'px)'; r.classList.toggle('lock', !!lockT && lockedOn); } }
   if (shakeA > 0.002) { camera.position.x += (Math.random() - 0.5) * shakeA; camera.position.y += (Math.random() - 0.5) * shakeA; camera.position.z += (Math.random() - 0.5) * shakeA; }
   if (dbg.cam) { camera.position.set(dbg.cam[0], dbg.cam[1], dbg.cam[2]); camera.lookAt(dbg.cam[3], dbg.cam[4], dbg.cam[5]); }
@@ -2143,7 +2149,7 @@ function frame(now) {
   if (letterOpen() && (padHit(0) || padHit(1))) letterClose();
   if (paused) { last = now; mouseTurn = 0; wantSlash = wantReload = wantCar = wantRoll = wantJump = false; if (RAGE) RAGE.tapQ = false; return; }       // round 36: keys pressed while paused do not fire on resume
   let real = Math.min(0.05, (now - last) / 1000); last = now; if (shakeA > 0) shakeA = Math.max(0, shakeA - real * 0.55);
-  if (hitStop > 0) { hitStop -= real; real *= 0.06; }
+  if (hitStop > 0) { hitStop -= real; real *= 0.06; } if (FEEL && FEEL.slowT > 0) { FEEL.slowT -= real; real *= 0.38; } if (FEEL) feelTick(real);       // round 40: a slow beat on each blow that lands
   if (finT > 0) { finT -= real; finE += real; const sm = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }; finEnv = sm(finE / 0.35) * (1 - sm((finE - (finDur - 0.6)) / 0.6)); real *= 1 - 0.8 * finEnv; } else finEnv = 0;       // eased into slow motion, and out again
   if (POST) POST.fin = finEnv;       // the world all but stops for a beat as the finisher lands (round 34: the red edge is drawn by the finishing pass, not a page overlay)
   rageInput(!!(keys.KeyQ || slowHeld || PAD.b[4])); const rs = rageTick(real), raging = !!rs;       // round 39: the slow button is now a tap that starts the machete rage on a full meter
@@ -2346,7 +2352,7 @@ function charMat(dead, map) {       // map: the zombies' own painted skin and cl
   const m = glowPatch(new T.MeshPhongMaterial({ vertexColors: !map, map: map || detailTex, shininess: dead ? 6 : 14, specular: dead ? 0x0d0f0c : 0x1a1814 }), true), base = m.onBeforeCompile;
   m.onBeforeCompile = sh => { base(sh);
     sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ float l = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(vec3(l), diffuseColor.rgb, ' + (dead ? '0.6' : '0.92') + ') * vec3(' + (dead ? '0.9, 0.95, 0.86' : '0.98, 0.96, 0.94') + '); }')
-      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n{ vec3 nv = normalize(vViewPosition); float rim = pow(1.0 - clamp(abs(dot(normalize(normal), nv)), 0.0, 1.0), ' + (dead ? '3.0' : '2.3') + '); reflectedLight.indirectDiffuse += rim * ' + (dead ? 'diffuseColor.rgb * 0.55' : '(diffuseColor.rgb * 0.6 + vec3(0.3, 0.38, 0.52))') + '; }'); };       // a cool rim keeps him visible in the dark: brighter and wider on him (round 27) than on the dead
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n{ vec3 nv = normalize(vViewPosition); float rim = pow(1.0 - clamp(abs(dot(normalize(normal), nv)), 0.0, 1.0), ' + (dead ? '3.2' : '3.4') + '); reflectedLight.indirectDiffuse += rim * ' + (dead ? 'diffuseColor.rgb * 0.4' : '(diffuseColor.rgb * 0.45 + vec3(0.06, 0.075, 0.1))') + '; }'); };       // round 40: the rim is a thin edge now, not a glowing outline       // a cool rim keeps him visible in the dark: brighter and wider on him (round 27) than on the dead
   m.customProgramCacheKey = () => (dead ? 'char-dead' : 'char') + (map ? '-tex' : ''); return m;
 }
 function loadModels(done) {
@@ -2620,10 +2626,11 @@ const brightMat = postMat({ t: { value: null }, px: { value: new T.Vector2() } }
   'uniform sampler2D t; uniform vec2 px; varying vec2 vUv;\nvec3 b(vec2 o) { vec3 c = texture2D(t, vUv + o * px).rgb; float l = max(c.r, max(c.g, c.b)); return c * smoothstep(0.78, 1.0, l); }\nvoid main() { gl_FragColor = vec4((b(vec2(-1.0, -1.0)) + b(vec2(1.0, -1.0)) + b(vec2(-1.0, 1.0)) + b(vec2(1.0, 1.0))) * 0.25, 1.0); }');
 const blurMat = postMat({ t: { value: null }, dir: { value: new T.Vector2() } },
   'uniform sampler2D t; uniform vec2 dir; varying vec2 vUv;\nvoid main() { vec3 c = texture2D(t, vUv).rgb * 0.227; c += (texture2D(t, vUv + dir * 1.385).rgb + texture2D(t, vUv - dir * 1.385).rgb) * 0.316; c += (texture2D(t, vUv + dir * 3.231).rgb + texture2D(t, vUv - dir * 3.231).rgb) * 0.07; gl_FragColor = vec4(c, 1.0); }');
-const compMat = postMat({ tS: { value: null }, tB: { value: null }, sat: { value: 1 }, con: { value: 1 }, bri: { value: 1 }, vig: { value: 0.3 }, red: { value: 0 }, bloom: { value: 0.85 }, grain: { value: 0.028 }, time: { value: 0 }, res: { value: new T.Vector2(1, 1) } },
+const compMat = postMat({ tS: { value: null }, tB: { value: null }, sat: { value: 1 }, con: { value: 1 }, bri: { value: 1 }, vig: { value: 0.3 }, red: { value: 0 }, bloom: { value: 0.85 }, grain: { value: 0.016 }, time: { value: 0 }, res: { value: new T.Vector2(1, 1) } },
   'uniform sampler2D tS, tB; uniform float sat, con, bri, vig, red, bloom, grain, time; uniform vec2 res; varying vec2 vUv;\n' +
   'float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\n' +
-  'void main() { vec3 c = texture2D(tS, vUv).rgb + texture2D(tB, vUv).rgb * bloom;\n' +
+  'void main() { vec2 px = 1.0 / res; vec3 c0 = texture2D(tS, vUv).rgb, nb = texture2D(tS, vUv + vec2(px.x, 0.0)).rgb + texture2D(tS, vUv - vec2(px.x, 0.0)).rgb + texture2D(tS, vUv + vec2(0.0, px.y)).rgb + texture2D(tS, vUv - vec2(0.0, px.y)).rgb;\n' +
+  '  vec3 c = max(c0 + (c0 * 4.0 - nb) * 0.22, 0.0) + texture2D(tB, vUv).rgb * bloom;\n' +       // round 40: a light sharpen brings back the detail in faces and clothes
   '  float l = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(vec3(l), c, sat); c = (c - 0.5) * con + 0.5; c *= bri;\n' +
   '  vec2 d = vUv - 0.5; d.x *= res.x / res.y; float v = smoothstep(0.38, 1.0, length(d)); c *= 1.0 - v * vig; c = mix(c, c * vec3(0.9, 0.18, 0.16) + vec3(0.07, 0.0, 0.0) * v, v * red);\n' +
   '  vec2 q = floor(vUv * res); c += (hash(q + fract(time) * 97.0) - 0.5) * grain + (hash(q * 1.7 + 3.1) - 0.5) * (1.5 / 255.0);\n' +
@@ -2641,7 +2648,7 @@ function postRender() {
   if (!POST || !POST.ok) { renderer.setRenderTarget(null); renderer.render(scene, camera); return; }
   try {
     const nt = clamp(NOW.night, 0, 1), wet = zone ? 0 : 0.2 * nt; for (let i = 0; i < WET.length; i++) WET[i].specular.setScalar(wet);       // wet streets after dark
-    SHU.uMist.value = zone ? 0 : 0.28 + 0.22 * nt; SHU.uMistT.value = performance.now() / 1000;       // and the low mist
+    SHU.uMist.value = zone ? 0 : 0.14 + 0.14 * nt; SHU.uMistT.value = performance.now() / 1000;       // and the low mist (round 40: thinner, so legs and faces are not greyed out)
     postSize(); const f = POST.fin, sl = POST.slow * (1 - f), U = compMat.uniforms;
     renderer.setRenderTarget(POST.rt); renderer.render(scene, camera);
     postQuad.material = brightMat; brightMat.uniforms.t.value = POST.rt.texture; renderer.setRenderTarget(POST.bA); renderer.render(postScene, postCam);
@@ -2650,7 +2657,7 @@ function postRender() {
     U.tS.value = POST.rt.texture; U.tB.value = POST.bA.texture; U.time.value = performance.now() / 1000;
     U.sat.value = 1 - 0.78 * f - 0.7 * sl; U.con.value = 1 + 0.12 * f + 0.15 * sl; U.bri.value = 1 + 0.3 * f + 0.1 * sl;       // the same grade the CSS filter gave
     const rg = POST.rage, fl = POST.flash; U.bri.value += 0.9 * fl; U.vig.value = 0.3 + 0.35 * f + 0.2 * rg; U.red.value = 0.75 * f + 0.4 * rg;       // round 39: the rage brings up a red edge, and a white flash as the blades come out
-    U.bloom.value = 0.45 + 0.45 * NOW.night;
+    U.bloom.value = 0.32 + 0.33 * NOW.night;
     postQuad.material = compMat; renderer.setRenderTarget(null); renderer.render(postScene, postCam);
   } catch (err) { POST.ok = false; console.warn('finishing pass off:', err); renderer.setRenderTarget(null); renderer.render(scene, camera); }
 }
@@ -2731,6 +2738,39 @@ function ragePose() {       // the draw: a roar with the blades coming up; each 
   if (RAGE.draw > 0) { const u = 1 - RAGE.draw / RAGE_DRAW; setClipTime(RAGE_ROAR[0], RAGE_ROAR[1] + (RAGE_ROAR[2] - RAGE_ROAR[1]) * u, 0.06); return true; }
   const L = RAGE.lunge; if (!L) return false; const K = RAGE_CUT[L.side];
   const ct = L.t < L.T ? K[1] + (L.t / L.T) * (K[2] - K[1]) : K[2] + clamp((L.t - L.T) / 0.13, 0, 1) * (K[3] - K[2]); setClipTime(K[0], ct, 0.05); return true;
+}
+/* ---------- round 40: how a hit feels. A white flash on the body, a spark where the blow lands, a slow-motion beat and the camera closing in on each blow of a combination ---------- */
+var FEEL = { slowT: 0, camT: 0, k: 0, focus: null };
+const sparkTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.translate(32, 32);
+  const rg = g.createRadialGradient(0, 0, 0, 0, 0, 30); rg.addColorStop(0, 'rgba(255,250,235,1)'); rg.addColorStop(0.18, 'rgba(255,215,160,.85)'); rg.addColorStop(0.5, 'rgba(255,140,60,.18)'); rg.addColorStop(1, 'rgba(255,90,30,0)'); g.fillStyle = rg; g.beginPath(); g.arc(0, 0, 30, 0, TAU); g.fill();
+  g.fillStyle = 'rgba(255,245,225,.95)'; for (let i = 0; i < 6; i++) { g.rotate(TAU / 6 + (i % 2 ? 0.25 : -0.15)); g.beginPath(); g.moveTo(-2.2, 0); g.lineTo(0, i % 2 ? 30 : 21); g.lineTo(2.2, 0); g.fill(); }       // a burst of streaks, uneven
+  return new T.CanvasTexture(c); })();
+const SPARKS = []; for (let i = 0; i < 6; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: sparkTex, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false })); s.visible = false; s.life = 0; s.renderOrder = 5; scene.add(s); SPARKS.push(s); }
+let sparkI = 0;
+function hitSpark(z, kx, kz, dmg) {       // at the point of contact: on the near side of the body, chest high
+  const s = SPARKS[sparkI++ % SPARKS.length], dx = P.x - z.x, dz = P.z - z.z, d = Math.hypot(dx, dz) || 1, k = clamp(dmg || 1, 0.6, 4);
+  s.position.set(z.x + dx / d * 0.28, 1.2 + (z.y || 0) + (Math.random() - 0.4) * 0.25, z.z + dz / d * 0.28); s.scale.setScalar(0.45 + 0.18 * k); s.material.rotation = Math.random() * TAU; s.material.opacity = 1; s.life = s.T = 0.07 + 0.025 * k; s.visible = true;
+  z.flash = 1;
+}
+function feelTick(real) {       // sparks fade, the flash leaves the bodies, the slow beat and the close camera run down
+  for (const s of SPARKS) if (s.visible) { s.life -= real; if (s.life <= 0) s.visible = false; else { const u = s.life / s.T; s.material.opacity = u; s.scale.multiplyScalar(1 + real * 3); } }
+  FEEL.camT = Math.max(0, FEEL.camT - real); const want = (P.combo >= 0 || FEEL.camT > 0) && !P.car && !rageOn() ? 1 : 0;
+  FEEL.k += (want - FEEL.k) * (1 - Math.exp(-real * (want ? 7 : 2.6))); if (!want && FEEL.k < 0.01) FEEL.focus = null;
+}
+function feelLanded(z, dmg) {       // a blow of the combination landed on z
+  FEEL.slowT = 0.2 + 0.04 * Math.min(3, dmg); FEEL.camT = 0.9; FEEL.focus = z; hitStop = Math.max(hitStop, 0.03 + 0.02 * dmg);       // a heavier blow holds the freeze a little longer
+}
+function feelFlash(a, z, dt) {       // the white flash of a hit, and the red of a zombie winding up to strike
+  z.flash = Math.max(0, (z.flash || 0) - dt * 9); const tele = z.hitAt !== undefined && !z.dead ? clamp(1 - z.hitAt / ZWIND, 0, 1) : 0, f = z.flash;
+  if (f < 0.01 && tele < 0.01) { if (z.emOn) { for (let i = 0; i < a.mats.length; i++) a.mats[i].emissive.setRGB(0, 0, 0); z.emOn = false; } return; }
+  const r = 0.85 * f + 0.38 * tele * tele, g = 0.8 * f + 0.02 * tele, b = 0.75 * f + 0.02 * tele; for (let i = 0; i < a.mats.length; i++) a.mats[i].emissive.setRGB(r, g, b); z.emOn = true;
+}
+const ZWIND = 0.52;       // a zombie's wind-up before its blow lands: long enough to see it coming and roll or hit first
+if (window.__game) window.__game.feel = () => FEEL;
+function feelCam(cam, dt) {       // closes in on him and the one he is hitting, a little to the side
+  const k = FEEL.k; if (k < 0.002) return; const f = FEEL.focus && !FEEL.focus.dead ? FEEL.focus : FEEL.focus, hx = f ? P.x * 0.6 + f.x * 0.4 : P.x, hz = f ? P.z * 0.6 + f.z * 0.4 : P.z, hy = 1.15 + P.y, kk = k * k * (3 - 2 * k);
+  cam.position.x += (hx - cam.position.x) * 0.52 * kk; cam.position.z += (hz - cam.position.z) * 0.52 * kk; cam.position.y += (hy + 0.85 - cam.position.y) * 0.5 * kk;
+  return [hx, hy, hz, kk];
 }
 POST = { rt: null, bA: null, bB: null, w: 0, h: 0, slow: 0, fin: 0, rage: 0, flash: 0, ok: true };
 { const fe = $('finFx'); if (fe) fe.style.display = 'none'; }
